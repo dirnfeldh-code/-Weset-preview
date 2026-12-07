@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>WeSet | Office Setup Console</title>
+    <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="new-look.css?v=20261206">
+</head>
+  <body>
+    <section class="login-screen" id="loginScreen">
+      <form class="login-card" id="loginForm">
+        <div class="brand login-brand">
+          <span class="brand-mark full-logo"><img src="assets/weset-logo-live.jpg" alt="WeSet logo"></span>
+          <div>
+            <strong>WeSet</strong>
+            <span>Office setup console</span>
+          </div>
+        </div>
+        <h1>Sign in</h1>
+        <label>
+          Email
+          <input id="loginEmail" type="email" autocomplete="username" required>
+        </label>
+        <label>
+          Password
+          <input id="loginPassword" type="password" autocomplete="current-password" required>
+        </label>
+        <p class="login-error" id="loginError"></p>
+        <button class="primary" type="submit">Log in</button>
+        <p class="meta">Use your authorised Supabase account.</p>
+      </form>
+    </section>
+
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark full-logo"><img src="assets/weset-logo-live.jpg" alt="WeSet logo"></span>
+          <div>
+            <strong>WeSet</strong>
+            <span>Office setup console</span>
+          </div>
+        </div>
+        <nav class="nav" aria-label="Main navigation">
+          <button class="nav-item is-active" data-view="dashboard" type="button">Dashboard</button>
+          <button class="nav-item" data-view="clients" type="button">Clients</button>
+          <button class="nav-item" data-view="quotes" type="button">Quote requests</button>
+          <button class="nav-item" data-view="items" type="button">Items</button>
+          <button class="nav-item" data-view="installations" type="button">Installations</button>
+          <button class="nav-item" data-view="accounting" type="button">Accounting</button>
+          <button class="nav-item" data-view="users" type="button">Users</button>
+        </nav>
+        <div class="sidebar-card">
+          <span>Next action</span>
+          <strong id="nextAction">Create a quote request</strong>
+          <button class="secondary full" id="quickQuoteBtn" type="button">New quote</button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Operations</p>
+            <h1 id="pageTitle">Dashboard</h1>
+          </div>
+          <div class="top-actions">
+            <label class="search">
+              <span>Search</span>
+              <input id="searchInput" type="search" placeholder="Client, contact, quote...">
+            </label>
+            <button class="primary" id="newClientBtn" type="button">Add client</button>
+            <button class="secondary" id="logoutBtn" type="button">Log out</button>
+          </div>
+        </header>
+
+        <section class="view is-visible" id="dashboardView">
+          <div class="metrics" id="metrics"></div>
+          <div class="dashboard-grid">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Pending quotes</h2>
+                <button class="ghost" data-view-link="quotes" type="button">View all</button>
+              </div>
+              <div class="list" id="pendingQuotes"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Upcoming installations</h2>
+                <button class="ghost" data-view-link="installations" type="button">View all</button>
+              </div>
+              <div class="timeline" id="upcomingInstalls"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="clientsView">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Client records</h2>
+              <button class="primary" id="addClientInlineBtn" type="button">Add client</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Company</th>
+                    <th>Contact</th>
+                    <th>Site</th>
+                    <th>Phone</th>
+                    <th>Open work</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="clientsTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="quotesView">
+          <div class="work-grid">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Create quote request</h2>
+                <button class="ghost" id="resetQuoteFormBtn" type="button">Clear</button>
+              </div>
+              <form id="quoteForm" class="form-grid">
+                <label>
+                  Client
+                  <select id="quoteClient" required></select>
+                </label>
+                <label>
+                  Room or area count
+                  <input id="roomCount" min="1" type="number" value="4" required>
+                </label>
+                <label>
+                  Workstations
+                  <input id="workstations" min="1" type="number" value="24" required>
+                </label>
+                <label>
+                  Required date
+                  <input id="requiredDate" type="date" required>
+                </label>
+                <section class="span-2 address-builder" aria-labelledby="premisesTitle">
+                  <div class="panel-head compact">
+                    <div>
+                      <h3 id="premisesTitle">Setup address</h3>
+                      <p class="meta">Where the office setup or installation will take place.</p>
+                    </div>
+                    <div class="address-actions">
+                      <button class="secondary" id="lookupAddressBtn" type="button">Find from postcode</button>
+                      <button class="secondary" id="checkAddressBtn" type="button">Check Google Maps</button>
+                    </div>
+                  </div>
+                  <div class="address-grid">
+                    <label>
+                      Address line 1
+                      <input id="addressLine1" placeholder="65 Chardmore Road" required>
+                    </label>
+                    <label>
+                      Address line 2
+                      <input id="addressLine2" placeholder="Unit, floor, building">
+                    </label>
+                    <label>
+                      Town or city
+                      <input id="addressCity" placeholder="London" required>
+                    </label>
+                    <label>
+                      Postcode
+                      <input id="addressPostcode" placeholder="N16 6JA" required>
+                    </label>
+                  </div>
+                  <input id="premises" type="hidden" required>
+                  <p class="address-preview" id="addressPreview">No setup address entered yet.</p>
+                  <p class="address-status" id="addressStatus">Enter the setup postcode, then use Find from postcode.</p>
+                  <label class="check-row">
+                    <input id="allowUnverifiedAddress" type="checkbox" checked>
+                    Allow saving even if Google Maps does not confirm the address
+                  </label>
+                </section>
+                <section class="span-2 item-builder" aria-labelledby="itemsTitle">
+                  <div class="panel-head compact">
+                    <div>
+                      <h3 id="itemsTitle">Items and services</h3>
+                      <p class="meta">Choose what the client wants, set quantities, or add custom items.</p>
+                    </div>
+                    <strong id="quoteTotalPreview">Total GBP0</strong>
+                  </div>
+                  <div class="catalog-controls">
+                    <label>
+                      Add item
+                      <select id="catalogSelect"></select>
+                    </label>
+                    <button class="secondary" id="addCatalogItemBtn" type="button">Add selected</button>
+                  </div>
+                  <div class="selected-items" id="selectedItems"></div>
+                  <button class="secondary full" id="openItemDialogFromQuoteBtn" type="button">Create new item</button>
+                </section>
+                <label class="span-2">
+                  Notes
+                  <textarea id="quoteNotes" rows="4" placeholder="Special access, preferred layout, delivery limits..."></textarea>
+                </label>
+                <button class="primary span-2" type="submit">Save quote request</button>
+              </form>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Quote pipeline</h2>
+                <select id="quoteStatusFilter" aria-label="Filter quotes by status">
+                  <option value="all">All statuses</option>
+                  <option>Draft</option>
+                  <option>Sent</option>
+                  <option>Accepted</option>
+                  <option>Declined</option>
+                </select>
+              </div>
+              <div class="list" id="quoteList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="itemsView">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Item catalogue</h2>
+              <button class="primary" id="newItemBtn" type="button">Create item</button>
+            </div>
+            <div class="catalog-list" id="catalogList"></div>
+          </div>
+        </section>
+
+        <section class="view" id="usersView">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>User access</h2>
+              <button class="primary" id="newUserBtn" type="button">Create user</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>Can see</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="installationsView">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Installation tracker</h2>
+              <select id="installStatusFilter" aria-label="Filter installations by status">
+                <option value="all">All statuses</option>
+                <option>Not scheduled</option>
+                <option>Scheduled</option>
+                <option>In progress</option>
+                <option>Complete</option>
+              </select>
+            </div>
+            <div class="install-board" id="installBoard"></div>
+          </div>
+        </section>
+
+        <section class="view" id="accountingView">
+          <div class="metrics accounting-metrics" id="accountingMetrics"></div>
+          <div class="accounting-grid">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Profit and loss</h2>
+                <span class="badge Complete" id="accountingMargin">Margin 0%</span>
+              </div>
+              <div class="accounts-summary" id="accountsSummary"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Add expense</h2>
+              </div>
+              <form id="expenseForm" class="form-grid">
+                <label>
+                  Date
+                  <input id="expenseDate" type="date" required>
+                </label>
+                <label>
+                  Category
+                  <select id="expenseCategory" required>
+                    <option>Supplier purchases</option>
+                    <option>Subcontractors</option>
+                    <option>Delivery</option>
+                    <option>Tools and equipment</option>
+                    <option>Software</option>
+                    <option>Marketing</option>
+                    <option>Travel</option>
+                    <option>Office overheads</option>
+                    <option>Other</option>
+                  </select>
+                </label>
+                <label>
+                  Supplier or payee
+                  <input id="expensePayee" placeholder="Supplier name" required>
+                </label>
+                <label>
+                  Amount
+                  <input id="expenseAmount" min="0.01" step="0.01" type="number" required>
+                </label>
+                <label class="span-2">
+                  Notes
+                  <textarea id="expenseNotes" rows="3" placeholder="Receipt number, project, reason..."></textarea>
+                </label>
+                <button class="primary span-2" type="submit">Save expense</button>
+              </form>
+            </section>
+          </div>
+
+          <div class="accounting-grid lower">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Sales by quote</h2>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Quote</th>
+                      <th>Client</th>
+                      <th>Status</th>
+                      <th>Supply</th>
+                      <th>Services</th>
+                      <th>Total</th>
+                    </tr>
+                  </thead>
+                  <tbody id="salesTable"></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Expenses</h2>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Category</th>
+                      <th>Payee</th>
+                      <th>Amount</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="expensesTable"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <div class="accounting-grid lower">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Expense categories</h2>
+              </div>
+              <div class="breakdown-list" id="expenseBreakdown"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Monthly totals</h2>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Month</th>
+                      <th>Sales</th>
+                      <th>Expenses</th>
+                      <th>Profit</th>
+                    </tr>
+                  </thead>
+                  <tbody id="monthlyAccounts"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="clientDialog">
+      <form id="clientForm" method="dialog" class="dialog-card client-dialog-card">
+        <div class="panel-head">
+          <h2>Add client</h2>
+          <button class="icon-btn" id="closeClientDialog" type="button" aria-label="Close">x</button>
+        </div>
+        <label>
+          Company name
+          <input id="clientCompany" required>
+        </label>
+        <label>
+          Contact name
+          <input id="clientContact" required>
+        </label>
+        <label>
+          Email
+          <input id="clientEmail" type="email" required>
+        </label>
+        <label>
+          Phone
+          <input id="clientPhone" required>
+        </label>
+        <section class="address-builder" aria-labelledby="clientAddressTitle">
+          <div class="panel-head compact">
+            <div>
+              <h3 id="clientAddressTitle">Company address</h3>
+              <p class="meta">Keep this separate from the setup address used on quote requests.</p>
+            </div>
+            <button class="secondary" id="lookupClientAddressBtn" type="button">Find from postcode</button>
+          </div>
+          <div class="address-grid client-address-grid">
+            <label>
+              Address line 1
+              <input id="clientAddressLine1" placeholder="65 Chardmore Road" required>
+            </label>
+            <label>
+              Address line 2
+              <input id="clientAddressLine2" placeholder="Unit, floor, building">
+            </label>
+            <label>
+              Town or city
+              <input id="clientAddressCity" placeholder="London" required>
+            </label>
+            <label>
+              Postcode
+              <input id="clientAddressPostcode" placeholder="N16 6JA" required>
+            </label>
+          </div>
+          <input id="clientSite" type="hidden" required>
+          <p class="address-preview" id="clientAddressPreview">No company address entered yet.</p>
+          <p class="address-status" id="clientAddressStatus">Enter the company postcode, then use Find from postcode.</p>
+        </section>
+        <label>
+          Notes
+          <textarea id="clientNotes" rows="3"></textarea>
+        </label>
+        <button class="primary" type="submit">Save client</button>
+      </form>
+    </dialog>
+
+    <dialog id="userDialog">
+      <form id="userForm" method="dialog" class="dialog-card wide">
+        <div class="panel-head">
+          <h2>Create user</h2>
+          <button class="icon-btn" id="closeUserDialog" type="button" aria-label="Close">x</button>
+        </div>
+        <div class="form-grid">
+          <label>
+            Full name
+            <input id="userName" required>
+          </label>
+          <label>
+            Email
+            <input id="userEmail" type="email" required>
+          </label>
+          <label>
+            Password
+            <input id="userPassword" minlength="6" type="password" required>
+          </label>
+          <label>
+            Role
+            <select id="userRole" required>
+              <option>Staff</option>
+              <option>Sales</option>
+              <option>Installations</option>
+              <option>Manager</option>
+            </select>
+          </label>
+        </div>
+        <fieldset class="permission-grid">
+          <legend>What this user can see</legend>
+          <label><input type="checkbox" name="userPermission" value="dashboard" checked> Dashboard</label>
+          <label><input type="checkbox" name="userPermission" value="clients"> Clients</label>
+          <label><input type="checkbox" name="userPermission" value="quotes"> Quote requests</label>
+          <label><input type="checkbox" name="userPermission" value="items"> Items</label>
+          <label><input type="checkbox" name="userPermission" value="installations"> Installations</label>
+          <label><input type="checkbox" name="userPermission" value="accounting"> Accounting</label>
+          <label><input type="checkbox" name="userPermission" value="users"> Users</label>
+        </fieldset>
+        <label class="check-row">
+          <input id="userActive" type="checkbox" checked>
+          User can log in
+        </label>
+        <button class="primary" type="submit">Save user</button>
+      </form>
+    </dialog>
+
+    <dialog id="itemDialog">
+      <form id="itemForm" method="dialog" class="dialog-card wide">
+        <div class="panel-head">
+          <h2>Create item</h2>
+          <button class="icon-btn" id="closeItemDialog" type="button" aria-label="Close">x</button>
+        </div>
+        <div class="form-grid">
+          <label>
+            Item name
+            <input id="itemName" placeholder="e.g. Acoustic booth" required>
+          </label>
+          <label>
+            Category
+            <select id="itemCategory" required>
+              <option value="">Choose category</option>
+              <option>IT equipment</option>
+              <option>Network</option>
+              <option>Furniture</option>
+              <option>Rooms</option>
+              <option>Services</option>
+              <option>Custom</option>
+            </select>
+          </label>
+          <label>
+            Unit cost
+            <input id="itemUnitCost" min="0.01" step="0.01" type="number" required>
+          </label>
+          <label>
+            Unit type
+            <select id="itemUnit" required>
+              <option value="">Choose unit</option>
+              <option>each</option>
+              <option>per desk</option>
+              <option>per room</option>
+              <option>per day</option>
+              <option>per project</option>
+            </select>
+          </label>
+          <label>
+            Default quantity
+            <input id="itemDefaultQuantity" min="1" step="1" type="number" value="1" required>
+          </label>
+          <label>
+            Supplier
+            <input id="itemSupplier" placeholder="Supplier or brand" required>
+          </label>
+          <label>
+            Product code
+            <input id="itemCode" placeholder="SKU, model, or internal code" required>
+          </label>
+          <label>
+            Lead time
+            <input id="itemLeadTime" placeholder="e.g. 5 working days" required>
+          </label>
+          <label class="span-2">
+            Description
+            <textarea id="itemDescription" rows="3" placeholder="What is included, key details, finish, spec..." required></textarea>
+          </label>
+        </div>
+        <label class="check-row">
+          <input id="addItemToCurrentQuote" type="checkbox">
+          Add this item to the quote I am making now
+        </label>
+        <button class="primary" type="submit">Save item</button>
+      </form>
+    </dialog>
+
+    <dialog id="quoteDialog">
+      <div class="dialog-card email-dialog">
+        <div class="panel-head">
+          <h2>Branded quote email</h2>
+          <button class="icon-btn" id="closeQuoteDialog" type="button" aria-label="Close">x</button>
+        </div>
+        <div class="email-preview" id="quoteEmailPreview"></div>
+        <textarea id="quoteEmailText" rows="14" readonly></textarea>
+        <div class="dialog-actions">
+          <a class="primary as-link" id="emailQuoteLink" href="#">Send to client</a>
+          <button class="secondary" id="copyQuoteHtmlBtn" type="button">Copy designed email</button>
+          <button class="secondary" id="copyQuoteBtn" type="button">Copy plain text</button>
+        </div>
+      </div>
+    </dialog>
+
+    <script src="app.js?v=20261206"></script>
+    <script src="supabase-bridge.js?v=20261206"></script>
+    <script src="patches.js?v=20261206"></script>
+    <script src="new-look.js?v=20261206"></script>
+  </body>
+</html>
+

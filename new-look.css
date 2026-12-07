@@ -1,0 +1,55 @@
+/* WeSet clean look. Loads after styles.css and the patches; changes appearance only. */
+:root{--bg:#f4f7f6;--surface:#fff;--line:#e3e9e8;--ink:#1d2528;--muted:#6f7c7f;--blue:#145c58;--teal:#145c58;--teal-soft:#e4f1ef}
+html,body{background:var(--bg)!important;color:var(--ink)}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important;letter-spacing:0}
+body::before,body::after,.main::before,.main::after{background-image:none!important}
+/* sidebar */
+.sidebar{background:#fff!important;border-right:1px solid var(--line)!important;box-shadow:none!important;color:var(--ink)!important}
+.sidebar .brand strong{color:var(--teal)!important;font-size:20px}
+.sidebar .brand span{color:var(--muted)!important}
+.sidebar .brand-mark img{border-radius:10px;box-shadow:none!important;max-height:64px;object-fit:contain}
+.nav-item{background:transparent!important;color:#4a5659!important;border-radius:10px!important;font-weight:500!important;text-align:left;box-shadow:none!important;border:0!important}
+.nav-item:hover{background:#eef4f3!important}
+.nav-item.is-active{background:var(--teal-soft)!important;color:var(--teal)!important;font-weight:700!important}
+.nav-group-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#9aa5a7;margin:18px 12px 4px}
+.sidebar-card{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+.sidebar-card span,.sidebar-card strong{display:none!important}
+.sidebar-card .secondary{background:var(--teal)!important;color:#fff!important;border-radius:10px!important;font-weight:700}
+/* top bar */
+.topbar .eyebrow{display:none!important}
+.topbar h1{font-size:26px!important}
+#newClientBtn{display:none!important}
+/* cards */
+.panel,.metric,.metrics>*{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:0 1px 2px rgba(20,40,40,.04)!important}
+.metrics>* strong,.metrics>* b{color:var(--teal)}
+.panel-head h2{font-size:17px}
+/* less noise: Expand buttons and helper text */
+button.expand-btn,.panel-head button[id*="xpand"],.panel-head [data-expand],button[data-expand-panel]{display:none!important}
+/* buttons */
+button.primary,.primary{background:var(--teal)!important;color:#fff!important;border-radius:10px!important;border:0!important;font-weight:600}
+button.secondary,.secondary{background:#eef3f2!important;color:#1d2528!important;border-radius:10px!important;border:0!important}
+button.ghost{color:var(--teal)!important}
+input,select,textarea{border:1px solid #d5dedd!important;border-radius:10px!important;background:#fff!important}
+input:focus,select:focus,textarea:focus{outline:2px solid #b7dcd7!important;border-color:var(--teal)!important}
+table th{color:var(--muted);font-weight:600;text-transform:none}
+table td,table th{border-color:#eef1f0!important}
+/* login */
+#loginScreen{background:linear-gradient(160deg,#145c58,#0f4643)!important}
+#loginScreen .login-card{border-radius:18px!important;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.25)!important;padding:30px!important}
+#loginScreen .login-brand{flex-direction:column;align-items:flex-start}
+#loginScreen .login-brand strong,#loginScreen .login-brand span{display:none!important}
+#loginScreen .brand-mark img{max-height:70px;width:auto;border-radius:8px}
+#loginScreen h1{font-size:24px!important;margin:10px 0 4px}
+#loginScreen .meta{display:none!important}
+#checkSupabaseBtn{display:none!important}
+#loginScreen #resetPasswordBtn{background:transparent!important;color:var(--teal)!important;font-weight:600;text-decoration:underline;padding:6px}
+/* keep every button label readable */
+.quote-card button,.status-actions button,.move-status button{color:#1d2528!important}
+.quote-card button.primary,.quote-card button.accept,.quote-card button[data-status="Accepted"]{color:#fff!important}
+.topbar{align-items:center}.topbar h1{text-align:left!important}.topbar>div:first-child{margin-right:auto}
+body #pendingQuotes .quote-card button.primary,body .quote-card button.primary{color:#fff!important;-webkit-text-fill-color:#fff!important}
+
+#loginScreen .login-brand .brand-mark{display:block!important;width:200px!important;height:auto!important;min-width:200px}
+#loginScreen .brand-mark img{display:block!important;width:200px!important;height:auto!important;max-height:none!important}
+#loginScreen::before,#loginScreen::after{display:none!important;background-image:none!important}
+#loginScreen .login-error:empty,#loginScreen .login-error.is-hint{display:none}
