@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WeSet | Job page DEMO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:#f4f7f6;color:#1d2528}
+.demo{background:#e0a100;color:#1d2528;text-align:center;padding:8px 12px;font-weight:700;font-size:13px;position:sticky;top:0;z-index:20}
+.demo button{margin-left:10px;border:0;background:#1d2528;color:#fff;border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:18px}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.logo{font-weight:800;color:#145c58;font-size:18px}
+h1{margin:2px 0 0;font-size:24px}h3{margin:0 0 10px;font-size:16px}
+.muted{color:#6f7c7f;font-size:13px}
+.steps{display:flex;gap:6px;margin:14px 0;flex-wrap:wrap}
+.s{padding:5px 12px;border-radius:20px;background:#eef3f2;font-size:13px;color:#6f7c7f}.s.d{background:#e1f3e8;color:#17703d}.s.c{background:#145c58;color:#fff;font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.wrap{padding:12px}}
+.grid>*,.stack>*{min-width:0}.row>*{min-width:0!important}.row>input,.row>select{flex:1 1 100px}
+.stack>*{margin-bottom:16px}
+.card{background:#fff;border:1px solid #e3e9e8;border-radius:14px;padding:16px}
+.btn{background:#145c58;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:14px}
+.btn2{background:#eef3f2;color:#1d2528;border:0;border-radius:10px;padding:8px 12px;font-weight:600;cursor:pointer;font-size:13px}
+.btn.sm{padding:6px 10px;font-size:12px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.pill{font-size:12px;border-radius:20px;padding:2px 10px;font-weight:600;display:inline-block;white-space:nowrap}
+.ok{background:#e1f3e8;color:#17703d}.warn{background:#fff1d6;color:#9a5b00}.no{background:#fde4e4;color:#a02323}.info{background:#e4f1ef;color:#145c58}
+.tl{border-left:3px solid #e3e9e8;margin-left:8px;padding-left:18px;max-height:430px;overflow:auto}
+.ev{position:relative;margin:0 0 14px}.ev:before{content:"";position:absolute;left:-26px;top:5px;width:11px;height:11px;border-radius:50%;background:#145c58;border:2px solid #fff}
+.ev.u:before{background:#e0a100}.ev .t{font-weight:700}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 5px;border-top:1px solid #eef1f0;text-align:left;font-size:14px;vertical-align:middle}th{color:#6f7c7f;font-weight:600;border:0;font-size:13px}
+tr.un td{background:#fff8e8}tr.dc td{color:#9aa5a7;text-decoration:line-through}
+.sum{display:flex;justify-content:space-between;padding:3px 0}
+input,select,textarea{font:inherit;border:1px solid #d5dedd;border-radius:10px;padding:9px 10px;background:#fff;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.row>*{flex:1;min-width:90px}.row .fix{flex:none}
+.add{background:#f7faf9;border:1px dashed #cfdad8;border-radius:12px;padding:10px;margin-top:10px}
+.att li{margin:4px 0}
+.modal{position:fixed;inset:0;background:rgba(20,35,35,.5);display:none;align-items:center;justify-content:center;z-index:30;padding:14px}
+.modal.on{display:flex}.sheet{background:#f4f7f6;border-radius:18px;max-width:460px;width:100%;max-height:92vh;overflow:auto;padding:18px}
+.sheet.wide{max-width:640px}
+.sheet label{display:block;font-weight:700;margin:12px 0 5px;font-size:14px}
+.ch{display:grid;grid-template-columns:1fr 1fr;gap:8px}.c{padding:10px;border-radius:10px;background:#fff;border:1px solid #d5dedd;text-align:center;cursor:pointer}.c.s{border:2px solid #145c58;background:#e4f1ef;color:#145c58;font-weight:700}
+.inv{background:#fff;border:1px solid #e3e9e8;border-radius:12px;padding:18px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#145c58;color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;display:none;z-index:40}
+</style></head><body>
+<div class="demo">DEMO ONLY. Sample data, saved in this browser only. Nothing is sent or stored in your real system. <button id="reset">Reset demo</button></div>
+<div class="wrap">
+<div class="top"><div><div class="logo">WeSet</div><div class="muted" id="jobMeta"></div><h1 id="jobTitle"></h1></div>
+<button class="btn" id="logBtn">Log a confirmation</button></div>
+<div class="steps" id="steps"></div>
+<div class="grid"><div class="stack">
+ <div class="card"><h3>Timeline</h3><div class="tl" id="tl"></div>
+  <div class="add"><div class="row"><select id="evKind" class="fix" style="width:190px"><option value="call">Call</option><option value="visit">Site visit / measure</option><option value="request">Client request</option><option value="option">Option / layout sent</option><option value="answer">Client answer</option><option value="note">Note</option></select><input id="evText" placeholder="What happened?"></div>
+  <div class="row"><button class="btn2" id="evAdd">Add to timeline</button></div></div></div>
+ <div class="card"><h3>Needs attention</h3><ul class="att" id="att" style="padding-left:18px;margin:0"></ul></div>
+</div><div class="stack">
+ <div class="card"><h3>Estimate</h3><div style="overflow:auto"><table id="est"></table></div>
+  <div style="margin-top:10px" id="totals"></div>
+  <div class="add"><div class="muted" style="margin-bottom:6px">Add an extra (price can be left empty)</div><div class="row"><input id="xName" placeholder="e.g. Painting"><input id="xPrice" type="number" step="0.01" min="0" placeholder="Price" style="max-width:110px"><input id="xQty" type="number" min="1" value="1" style="max-width:70px"></div>
+  <div class="row"><button class="btn2" id="xAdd">Add extra</button></div></div>
+  <div style="margin-top:12px"><button class="btn" id="invBtn">Create invoice from confirmed items</button></div></div>
+ <div class="card"><h3>Supplier quotes</h3><div style="overflow:auto"><table id="sup"></table></div>
+  <div class="add"><div class="row"><input id="sName" placeholder="Supplier"><input id="sItem" placeholder="Item, e.g. Blinds"><input id="sAmt" type="number" step="0.01" min="0" placeholder="Quote" style="max-width:110px"></div>
+  <div class="row"><button class="btn2" id="sAdd">Add supplier quote</button></div></div></div>
+ <div class="card"><h3>Confirmation log</h3><div id="clog"></div></div>
+</div></div></div>
+
+<div class="modal" id="logModal"><div class="sheet"><div class="muted" id="lmJob"></div><h3 style="font-size:18px">Log a confirmation</h3>
+<label>How did it come in?</label><div class="ch" id="lmCh"></div>
+<label>Which item does it confirm?</label><select id="lmItem"></select>
+<div id="lmPriceBox" style="display:none"><label>Price agreed</label><input id="lmPrice" type="number" step="0.01" min="0" placeholder="Price"></div>
+<label>What was agreed</label><textarea id="lmNote" rows="3" placeholder="e.g. Sara said yes, add the fridge"></textarea>
+<label>Screenshot or voice note (name only in this demo)</label><input type="file" id="lmFile">
+<label>When</label><input id="lmWhen" disabled>
+<div class="row" style="margin-top:16px"><button class="btn2" id="lmCancel">Cancel</button><button class="btn" id="lmSave">Save confirmation</button></div>
+<div class="muted" id="lmErr" style="color:#a02323;margin-top:8px"></div></div></div>
+
+<div class="modal" id="invModal"><div class="sheet wide"><h3 style="font-size:18px">Invoice preview</h3><div id="invBody"></div>
+<div class="row" style="margin-top:14px"><button class="btn2" id="invClose">Close</button><button class="btn" id="invSave">Mark invoice as created (demo)</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+var KEY="weset-jobs-demo-v1";
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function gbp(n){return "\u00a3"+Number(n||0).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function now(){return new Date().toISOString()}
+function fmt(iso){var d=new Date(iso);return d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})+" "+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}
+function ago(h){return new Date(Date.now()-h*3600000).toISOString()}
+var uid=0;function id(p){uid++;return p+Date.now().toString(36)+uid}
+function seed(){
+ var l1={id:"l1",name:"12 desks and chairs",qty:1,price:3120,status:"confirmed",extra:false,confId:"c1"};
+ var l2={id:"l2",name:"Fridge",qty:1,price:280,status:"confirmed",extra:true,confId:"c2"};
+ var l3={id:"l3",name:"Blinds (Supplier B)",qty:1,price:640,status:"waiting",extra:true,supId:"s1"};
+ var l4={id:"l4",name:"Key safe",qty:1,price:95,status:"waiting",extra:true};
+ var l5={id:"l5",name:"Painting",qty:1,price:null,status:"waiting",extra:true};
+ return {job:{ref:"J-0042",client:"Acme Ltd",site:"12 High St, London E1",title:"Office setup, 12 desks",invoiced:null},
+ lines:[l1,l2,l3,l4,l5],
+ events:[
+  {id:"e1",kind:"call",text:"First call from Sara Jones. Wants the office ready by 20 Dec.",at:ago(120)},
+  {id:"e2",kind:"visit",text:"Site visit and measure: 4 rooms, 12 workstations. Photos taken.",at:ago(96)},
+  {id:"e3",kind:"option",text:"Sent layout options 1 and 2 by email.",at:ago(75)},
+  {id:"e4",kind:"answer",text:"Client chose option 2.",at:ago(72)},
+  {id:"e5",kind:"confirm",text:"Confirmed: 12 desks and chairs (email). Option 2 layout.",at:ago(72),lineId:"l1"},
+  {id:"e6",kind:"request",text:"Client asks for a fridge.",at:ago(30)},
+  {id:"e7",kind:"confirm",text:"Confirmed: Fridge (WhatsApp). yes add the fridge",at:ago(28),lineId:"l2"},
+  {id:"e8",kind:"request",text:"Client asks about blinds, a key safe and painting.",at:ago(6)},
+  {id:"e9",kind:"supplier",text:"Supplier B quoted blinds at \u00a3640. Sent to client, waiting.",at:ago(3)}],
+ confs:[
+  {id:"c1",lineId:"l1",channel:"Email",note:"Option 2 layout and desks approved.",file:"",at:ago(72)},
+  {id:"c2",lineId:"l2",channel:"WhatsApp",note:"yes add the fridge",file:"whatsapp-sara-1642.png",at:ago(28)}],
+ sups:[{id:"s1",supplier:"Supplier B",item:"Blinds",amount:640,lineId:"l3"},{id:"s2",supplier:"Supplier A",item:"Cupboard",amount:410,lineId:null}]};
+}
+var S;
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!S||!S.lines)S=seed()}
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+function toast(m){var t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){t.style.display="none"},2200)}
+function line(i){return S.lines.filter(function(l){return l.id===i})[0]}
+function lt(l){return (l.price||0)*(l.qty||1)}
+var KL={call:"Call",visit:"Site visit",request:"Client request",option:"Option sent",answer:"Client answer",note:"Note",confirm:"Confirmation",supplier:"Supplier",extra:"Extra added"};
+
+function render(){
+ $("#jobMeta").textContent="Job "+S.job.ref+" \u00b7 "+S.job.client+" \u00b7 "+S.job.site;
+ $("#jobTitle").textContent=S.job.title;
+ var conf=S.lines.filter(function(l){return l.status==="confirmed"}).length, total=S.lines.filter(function(l){return l.status!=="declined"}).length;
+ var allC=conf===total&&total>0;
+ var st=[["Site visit",true],["Layout agreed",S.events.some(function(e){return e.kind==="answer"})],["Items & extras",false,!allC],["Supplier quotes",S.sups.length>0&&S.sups.every(function(x){return x.lineId})],["Install",false],["Cleaning",false],["Invoice",!!S.job.invoiced]];
+ $("#steps").innerHTML=st.map(function(x){return '<span class="s '+(x[2]?"c":(x[1]?"d":""))+'">'+x[0]+'</span>'}).join("");
+ // timeline
+ $("#tl").innerHTML=S.events.slice().sort(function(a,b){return a.at<b.at?1:-1}).map(function(e){
+  var l=e.lineId?line(e.lineId):null;var u=(e.kind==="request"||e.kind==="supplier")&&false;
+  var pill=l?(l.status==="confirmed"?' <span class="pill ok">Confirmed</span>':' <span class="pill warn">'+(l.status==="declined"?"Declined":"Not confirmed")+'</span>'):"";
+  if(e.kind==="extra"&&e.lineId&&l)pill=l.status==="confirmed"?' <span class="pill ok">Confirmed</span>':(l.status==="declined"?' <span class="pill no">Declined</span>':' <span class="pill warn">Not confirmed</span>');
+  return '<div class="ev'+((l&&l.status==="waiting")?" u":"")+'"><div class="t">'+esc(KL[e.kind]||"Event")+pill+'</div><div>'+esc(e.text)+'</div><div class="muted">'+fmt(e.at)+'</div></div>'}).join("");
+ // estimate
+ var h='<tr><th>Item</th><th>Qty</th><th>Price</th><th>Status</th><th></th></tr>';
+ S.lines.forEach(function(l){
+  var cls=l.status==="waiting"?"un":(l.status==="declined"?"dc":"");
+  var pill=l.status==="confirmed"?'<span class="pill ok">Confirmed</span>':(l.status==="declined"?'<span class="pill no">Declined</span>':'<span class="pill warn">'+(l.price==null?"No price":"Waiting")+'</span>');
+  var act=l.status==="waiting"?'<button class="btn sm" data-conf="'+l.id+'">Confirm</button> <button class="btn2" data-dec="'+l.id+'">Decline</button>':(l.status==="declined"?'<button class="btn2" data-re="'+l.id+'">Reopen</button>':"");
+  h+='<tr class="'+cls+'"><td>'+esc(l.name)+(l.extra?' <span class="muted">extra</span>':"")+'</td><td>'+l.qty+'</td><td>'+(l.price==null?"TBC":gbp(l.price))+'</td><td>'+pill+'</td><td style="white-space:nowrap">'+act+'</td></tr>'});
+ $("#est").innerHTML=h;
+ var c=0,u=0;S.lines.forEach(function(l){if(l.status==="confirmed")c+=lt(l);else if(l.status==="waiting")u+=lt(l)});
+ $("#totals").innerHTML='<div class="sum"><span>Confirmed so far</span><b>'+gbp(c)+'</b></div><div class="sum muted"><span>Not confirmed (left off the invoice)</span><span>'+gbp(u)+'</span></div>';
+ $("#invBtn").disabled=c===0;
+ // suppliers
+ var sh='<tr><th>Supplier</th><th>Item</th><th>Quote</th><th></th></tr>';
+ S.sups.forEach(function(x){sh+='<tr><td>'+esc(x.supplier)+'</td><td>'+esc(x.item)+'</td><td>'+gbp(x.amount)+'</td><td>'+(x.lineId?'<span class="pill info">In estimate</span>':'<button class="btn2" data-sup="'+x.id+'">Add to estimate</button>')+'</td></tr>'});
+ if(!S.sups.length)sh+='<tr><td colspan="4" class="muted">No supplier quotes yet.</td></tr>';
+ $("#sup").innerHTML=sh;
+ // confirmation log
+ $("#clog").innerHTML=S.confs.length?S.confs.slice().sort(function(a,b){return a.at<b.at?1:-1}).map(function(k){var l=line(k.lineId);return '<div style="padding:8px 0;border-top:1px solid #eef1f0"><b>'+esc(l?l.name:"Item")+'</b> <span class="pill info">'+esc(k.channel)+'</span><div>'+esc(k.note||"")+'</div><div class="muted">'+fmt(k.at)+(k.file?' \u00b7 attached: '+esc(k.file):"")+'</div></div>'}).join(""):'<div class="muted">Nothing confirmed yet.</div>';
+ // attention
+ var a=[];
+ S.lines.forEach(function(l){if(l.status==="waiting"){a.push(l.price==null?esc(l.name)+": no price yet, nothing to confirm":esc(l.name)+" ("+gbp(lt(l))+") is not confirmed by the client")}});
+ S.sups.forEach(function(x){if(!x.lineId)a.push("Supplier quote not in the estimate: "+esc(x.item)+" "+gbp(x.amount)+" ("+esc(x.supplier)+")")});
+ var opts=S.events.filter(function(e){return e.kind==="option"}),ans=S.events.filter(function(e){return e.kind==="answer"});
+ if(opts.length&&(!ans.length||ans.map(function(e){return e.at}).sort().pop()<opts.map(function(e){return e.at}).sort().pop()))a.push("A layout or option was sent and the client has not answered");
+ if(S.job.invoiced)a.push("Invoice already created ("+esc(S.job.invoiced)+")");
+ $("#att").innerHTML=a.length?a.map(function(x){return "<li>"+x+"</li>"}).join(""):'<li class="muted" style="list-style:none;margin-left:-18px">All clear. Everything is confirmed.</li>';
+}
+
+var chan="WhatsApp";
+function openLog(pre){
+ var w=S.lines.filter(function(l){return l.status==="waiting"});
+ if(!w.length){toast("Nothing waiting to confirm");return}
+ $("#lmJob").textContent="Job "+S.job.ref+" \u00b7 "+S.job.client;
+ $("#lmItem").innerHTML=w.map(function(l){return '<option value="'+l.id+'">'+esc(l.name)+" \u00b7 "+(l.price==null?"no price":gbp(lt(l)))+'</option>'}).join("");
+ if(pre)$("#lmItem").value=pre;
+ chan="WhatsApp";drawCh();priceBox();
+ $("#lmNote").value="";$("#lmFile").value="";$("#lmPrice").value="";$("#lmErr").textContent="";
+ $("#lmWhen").value=fmt(now())+" (set automatically)";
+ $("#logModal").classList.add("on");
+}
+function drawCh(){$("#lmCh").innerHTML=["WhatsApp","Email","Phone call","In person"].map(function(c){return '<div class="c'+(c===chan?" s":"")+'" data-ch="'+c+'">'+c+'</div>'}).join("")}
+function priceBox(){var l=line($("#lmItem").value);$("#lmPriceBox").style.display=l&&l.price==null?"block":"none"}
+function addEv(kind,text,lineId){S.events.push({id:id("e"),kind:kind,text:text,at:now(),lineId:lineId||null})}
+
+document.addEventListener("click",function(e){
+ var t=e.target;
+ if(t.dataset.ch){chan=t.dataset.ch;drawCh()}
+ if(t.dataset.conf)openLog(t.dataset.conf);
+ if(t.dataset.dec){var l=line(t.dataset.dec);l.status="declined";addEv("note","Client declined: "+l.name,l.id);save();render();toast("Marked declined")}
+ if(t.dataset.re){var r=line(t.dataset.re);r.status="waiting";save();render()}
+ if(t.dataset.sup){var s=S.sups.filter(function(x){return x.id===t.dataset.sup})[0];var nl={id:id("l"),name:s.item+" ("+s.supplier+")",qty:1,price:s.amount,status:"waiting",extra:true,supId:s.id};S.lines.push(nl);s.lineId=nl.id;addEv("extra","Added to estimate from supplier quote: "+nl.name+" "+gbp(nl.price),nl.id);save();render();toast("Added to estimate, waiting for client")}
+});
+$("#lmItem").onchange=priceBox;
+$("#logBtn").onclick=function(){openLog()};
+$("#lmCancel").onclick=function(){$("#logModal").classList.remove("on")};
+$("#lmSave").onclick=function(){
+ var l=line($("#lmItem").value);if(!l)return;
+ var note=$("#lmNote").value.trim();
+ if(!note){$("#lmErr").textContent="Write what was agreed.";return}
+ if(l.price==null){var p=parseFloat($("#lmPrice").value);if(!(p>=0)||$("#lmPrice").value===""){$("#lmErr").textContent="Enter the price that was agreed.";return}l.price=p}
+ var f=$("#lmFile").files[0];var cid=id("c");
+ S.confs.push({id:cid,lineId:l.id,channel:chan,note:note,file:f?f.name:"",at:now()});
+ l.status="confirmed";l.confId=cid;
+ addEv("confirm","Confirmed: "+l.name+" ("+chan+"). "+note,l.id);
+ save();render();$("#logModal").classList.remove("on");toast("Confirmed. It will go on the invoice.");
+};
+$("#evAdd").onclick=function(){var t=$("#evText").value.trim();if(!t){toast("Type what happened");return}addEv($("#evKind").value,t);$("#evText").value="";save();render()};
+$("#xAdd").onclick=function(){
+ var n=$("#xName").value.trim();if(!n){toast("Name the extra");return}
+ var pv=$("#xPrice").value;var q=parseInt($("#xQty").value,10)||1;
+ var nl={id:id("l"),name:n,qty:q,price:pv===""?null:parseFloat(pv),status:"waiting",extra:true};
+ S.lines.push(nl);addEv("extra","Extra added: "+n+(nl.price==null?" (no price yet)":" "+gbp(lt(nl))),nl.id);
+ $("#xName").value="";$("#xPrice").value="";$("#xQty").value=1;save();render();toast("Extra added, waiting for client");
+};
+$("#sAdd").onclick=function(){
+ var s=$("#sName").value.trim(),i=$("#sItem").value.trim(),a=parseFloat($("#sAmt").value);
+ if(!s||!i||!(a>=0)){toast("Fill supplier, item and quote");return}
+ S.sups.push({id:id("s"),supplier:s,item:i,amount:a,lineId:null});addEv("supplier",s+" quoted "+i+" at "+gbp(a)+".");
+ $("#sName").value="";$("#sItem").value="";$("#sAmt").value="";save();render();toast("Supplier quote saved");
+};
+var invNo="INV-0042";
+$("#invBtn").onclick=function(){
+ var cl=S.lines.filter(function(l){return l.status==="confirmed"}),ex=S.lines.filter(function(l){return l.status!=="confirmed"});
+ var sub=0;cl.forEach(function(l){sub+=lt(l)});var vat=sub*0.2;
+ var h='<div class="inv"><div style="display:flex;justify-content:space-between"><div><div class="logo">WeSet</div><div class="muted">Your Office, Ready.</div></div><div style="text-align:right"><b>Invoice '+invNo+'</b><div class="muted">'+fmt(now())+'</div></div></div>'+
+ '<div style="margin:12px 0"><b>'+esc(S.job.client)+'</b><div class="muted">'+esc(S.job.site)+'</div><div class="muted">'+esc(S.job.title)+'</div></div><table><tr><th>Item</th><th>Qty</th><th>Amount</th></tr>';
+ cl.forEach(function(l){h+='<tr><td>'+esc(l.name)+'</td><td>'+l.qty+'</td><td>'+gbp(lt(l))+'</td></tr>'});
+ h+='</table><div style="margin-top:10px"><div class="sum"><span>Subtotal</span><span>'+gbp(sub)+'</span></div><div class="sum"><span>VAT 20%</span><span>'+gbp(vat)+'</span></div><div class="sum"><b>Total</b><b>'+gbp(sub+vat)+'</b></div></div></div>';
+ h+='<div class="card" style="margin-top:12px"><b>Not on this invoice ('+ex.length+')</b>'+(ex.length?'<ul style="margin:6px 0 0;padding-left:18px">'+ex.map(function(l){return '<li>'+esc(l.name)+" \u00b7 "+(l.status==="declined"?"declined":"not confirmed")+'</li>'}).join("")+'</ul>':'<div class="muted">Everything was confirmed.</div>')+'</div>';
+ $("#invBody").innerHTML=h;$("#invModal").classList.add("on");
+};
+$("#invClose").onclick=function(){$("#invModal").classList.remove("on")};
+$("#invSave").onclick=function(){S.job.invoiced=invNo;addEv("note","Invoice "+invNo+" created from confirmed items (demo).");save();render();$("#invModal").classList.remove("on");toast("Invoice created (demo only)")};
+$("#reset").onclick=function(){if(confirm("Reset the demo to its starting data?")){localStorage.removeItem(KEY);load();render();toast("Demo reset")}};
+load();render();
+window.__demo={S:function(){return S}};
+})();
+</script></body></html>
