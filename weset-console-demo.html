@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WeSet console | DEMO copy</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:#f4f7f6;color:#1d2528}
+.demo{background:#e0a100;color:#1d2528;text-align:center;padding:8px 12px;font-weight:700;font-size:13px;position:sticky;top:0;z-index:20}
+.demo button{margin-left:10px;border:0;background:#1d2528;color:#fff;border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer}
+.bar{background:#fff;border-bottom:1px solid #e3e9e8;padding:10px 18px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;position:sticky;top:34px;z-index:15}
+.logo{font-weight:800;color:#145c58;font-size:19px;margin-right:14px}
+.tab{padding:8px 14px;border-radius:10px;cursor:pointer;color:#4a5659;font-weight:600}.tab.a{background:#e4f1ef;color:#145c58}
+.wrap{max-width:1180px;margin:0 auto;padding:18px}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px}
+h1{margin:2px 0 0;font-size:24px}h3{margin:0 0 10px;font-size:16px}
+.muted{color:#6f7c7f;font-size:13px}.back{color:#145c58;font-weight:600;cursor:pointer;font-size:13px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}.stp{background:#fff;border:1px solid #d5e3e0;border-radius:8px;padding:10px 12px;font-weight:700;font-size:14px}.stp b{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;background:#e8eeee;margin-right:6px}.stp span{display:block;font-weight:400;font-size:12px;color:#5a6b6d;margin-top:2px}.stp.ok{border-color:#39b54a}.stp.ok b{background:#39b54a;color:#fff}.stage{margin-bottom:18px}.stg{margin:18px 0 4px;font-size:18px}.steps.s7{grid-template-columns:repeat(7,1fr)}@media(max-width:900px){.steps.s7{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){.steps{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.wrap{padding:12px}}
+.grid>*,.stack>*{min-width:0}.stack>*{margin-bottom:16px}
+.card{background:#fff;border:1px solid #e3e9e8;border-radius:14px;padding:16px}
+.card.click{cursor:pointer}.card.click:hover{border-color:#145c58}
+.btn{background:#145c58;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:14px}
+.btn2{background:#eef3f2;color:#1d2528;border:0;border-radius:10px;padding:8px 12px;font-weight:600;cursor:pointer;font-size:13px}
+.btn.sm{padding:6px 10px;font-size:12px}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.pill{font-size:12px;border-radius:20px;padding:2px 10px;font-weight:600;display:inline-block}
+.ok{background:#e1f3e8;color:#17703d}.warn{background:#fff1d6;color:#9a5b00}.no{background:#fde4e4;color:#a02323}.info{background:#e4f1ef;color:#145c58}
+.tl{border-left:3px solid #e3e9e8;margin-left:8px;padding-left:18px;max-height:430px;overflow:auto}
+.ev{position:relative;margin:0 0 14px}.ev:before{content:"";position:absolute;left:-26px;top:5px;width:11px;height:11px;border-radius:50%;background:#145c58;border:2px solid #fff}
+.ev.u:before{background:#e0a100}.ev .t{font-weight:700}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 5px;border-top:1px solid #eef1f0;text-align:left;font-size:14px;vertical-align:middle}th{color:#6f7c7f;font-weight:600;border:0;font-size:13px}
+tr.un td{background:#fff8e8}tr.dc td{color:#9aa5a7;text-decoration:line-through}
+.sum{display:flex;justify-content:space-between;padding:3px 0}
+input,select,textarea{font:inherit;border:1px solid #d5dedd;border-radius:10px;padding:9px 10px;background:#fff;width:100%}
+input[type=checkbox]{width:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.row>*{flex:1 1 100px;min-width:0}.row .fix{flex:none}
+.add{background:#f7faf9;border:1px dashed #cfdad8;border-radius:12px;padding:10px;margin-top:10px}
+.modal{position:fixed;inset:0;background:rgba(20,35,35,.5);display:none;align-items:center;justify-content:center;z-index:30;padding:14px}
+.modal.on{display:flex}.sheet{background:#f4f7f6;border-radius:18px;max-width:480px;width:100%;max-height:92vh;overflow:auto;padding:18px}
+.sheet.wide{max-width:640px}.sheet label{display:block;font-weight:700;margin:12px 0 5px;font-size:14px}
+.ch{display:grid;grid-template-columns:1fr 1fr;gap:8px}.c{padding:10px;border-radius:10px;background:#fff;border:1px solid #d5dedd;text-align:center;cursor:pointer}.c.s{border:2px solid #145c58;background:#e4f1ef;color:#145c58;font-weight:700}
+.inv{background:#fff;border:1px solid #e3e9e8;border-radius:12px;padding:18px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#145c58;color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;display:none;z-index:40}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:14px}.kv b{color:#6f7c7f;font-weight:600}
+.chk{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #eef1f0}
+.st{display:flex;gap:8px;align-items:flex-start;padding:3px 0}
+.err{color:#a02323;margin-top:8px;font-size:13px}
+.big{border-left:5px solid #145c58}
+tr.rk td{background:#fde4e4}.ev.rk:before{background:#a02323}.ev.nw .t:after{content:"NEW";background:#e0a100;color:#1d2528;font-size:10px;border-radius:8px;padding:1px 6px;margin-left:8px}
+.alert{background:#fde4e4;border:1px solid #e9a8a8;border-radius:10px;padding:8px 10px;margin:6px 0;color:#7d1818;font-weight:600}.alert.y{background:#fff1d6;border-color:#ecd08a;color:#7a4a00}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}.tile{background:#fff;border:1px solid #e3e9e8;border-radius:14px;padding:10px}.tile.pk{border:2px solid #17703d}
+.pic{height:110px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#145c58;font-weight:800;font-size:34px;margin-bottom:8px}.pic small{font-size:10px;font-weight:600;opacity:.7}
+.cli .pic{height:170px}.cli .tile{padding:12px}.cli .tiles{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.chip{padding:6px 12px;border-radius:20px;background:#fff;border:1px solid #d5dedd;cursor:pointer;font-weight:600;font-size:13px}.chip.s{background:#145c58;color:#fff;border-color:#145c58}
+pre.msg{background:#fff;border:1px solid #d5dedd;border-radius:10px;padding:12px;white-space:pre-wrap;font:13px/1.5 system-ui,sans-serif;margin:8px 0}
+
+:root{--bg:#d8efdf;--ink:#1d2528;--muted:#687478;--line:#d9e0e1;--blue:#145c58;--green:#39b54a;--gold:#a66d13;--red:#a2413a;--shadow:0 18px 50px rgba(23,37,42,.08);--logo:url(data:image/jpeg;base64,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)}
+body{font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:linear-gradient(135deg,rgba(42,157,58,.26),rgba(20,92,88,.18)),#d8efdf}
+.app-shell{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:calc(100vh - 34px);position:relative;background:linear-gradient(145deg,rgba(42,157,58,.28),rgba(20,92,88,.14) 46%,rgba(255,255,255,.34)),#d8efdf}
+.app-shell::before{content:"";position:fixed;inset:0;background:var(--logo) no-repeat right 46px bottom 42px;background-size:min(560px,46vw) auto;opacity:.075;pointer-events:none;z-index:0}
+.sidebar{background:#145c58;color:#fff;display:flex;flex-direction:column;gap:28px;padding:24px;position:relative;z-index:1}
+.brand{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.brand-mark{display:block;width:100%;aspect-ratio:430/165;border-radius:8px;background:var(--logo) center/cover no-repeat,#e8e1d2;box-shadow:inset 0 0 0 1px rgba(255,255,255,.24),0 8px 18px rgba(8,43,40,.1)}
+.brand strong,.brand span.s{display:block}.brand span.s,.sidebar-card span{color:#b9c9cc;font-size:13px;margin-top:2px}
+.nav{display:grid;gap:8px}
+.nav-item{background:transparent;color:#dce8ea;border:0;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;font:inherit;font-weight:700;justify-content:flex-start;min-height:44px;padding:0 14px;width:100%}
+.nav-item.is-active{background:#39b54a;color:#fff}.nav-sep{color:#8fb0b0;font-size:11px;font-weight:800;text-transform:uppercase;margin:8px 0 -2px 4px}
+.sidebar-card{background:#0f4744;border-radius:8px;display:grid;gap:12px;margin-top:auto;padding:16px}.sidebar-card strong{display:block}
+.main{min-width:0;padding:28px;position:relative;z-index:1}.main::before{content:"";position:absolute;inset:0;background:rgba(246,250,248,.84);pointer-events:none;z-index:-1}
+.topbar{align-items:center;display:flex;gap:20px;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap}
+.eyebrow{color:var(--muted);font-size:12px;font-weight:800;margin:0 0 6px;text-transform:uppercase}
+.topbar h1{font-size:32px;margin:0}.top-actions{display:flex;gap:12px;align-items:end}.top-actions label{color:var(--muted);font-size:12px;font-weight:700;display:grid;gap:5px}
+.wrap{max-width:none;padding:0;margin:0}
+.app-shell.cm{grid-template-columns:1fr}.cm .sidebar,.cm .topbar{display:none}.cm .main{max-width:1100px;margin:0 auto;width:100%}
+.demo{font-family:Arial,Helvetica,sans-serif}
+h1{font-size:26px}.top h1.sec{display:none}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(23,37,42,.05)}
+.btn,.btn2{display:inline-flex;align-items:center;justify-content:center;border-radius:6px;min-height:40px;padding:0 14px;font-weight:700}
+.btn2{background:#dfe9ec;min-height:34px}.btn.sm{min-height:30px;padding:0 10px}
+.pill{border-radius:999px;font-weight:800;padding:5px 10px;min-height:26px;font-size:12px}
+.ok{background:#e4f2ed;color:#1f8a31}.warn{background:#f4ecd9;color:var(--gold)}.no{background:#f8e7e4;color:var(--red)}.info{background:#e7f1f6;color:var(--blue)}
+input,select,textarea{border:1px solid var(--line);border-radius:6px;min-height:40px;padding:9px 10px;background:#fff}input[type=checkbox]{min-height:auto}
+.sheet{background:#fff;border-radius:8px}.sheet label{color:var(--muted);font-size:13px}.back{color:var(--blue)}
+.c.s{border-color:var(--blue)}.alert{border-radius:8px}.add{border-radius:8px;background:#f8fafb}.tile{border-radius:8px}.pic{border-radius:6px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}.metrics .card{padding:14px}.metrics .card.click{cursor:pointer;transition:box-shadow .15s,border-color .15s}.metrics .card.click:hover{border-color:#39b54a;box-shadow:0 4px 14px rgba(20,92,88,.18)}.metrics .card.click span:after{content:" \203a";color:#39b54a;font-weight:700}.metrics span{color:var(--muted);font-size:13px;display:block}.metrics b{font-size:26px;display:block;margin-top:6px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.panel-head h3{margin:0;font-size:18px}
+.banner{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:16px 18px;margin-bottom:16px}
+.mini{background:#f8fafb;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+@media(max-width:860px){.app-shell{grid-template-columns:1fr}.sidebar{padding:14px;gap:12px}.nav{grid-template-columns:1fr 1fr}.sidebar-card{display:none}.brand-mark{max-width:260px}.main{padding:14px}.metrics{grid-template-columns:1fr 1fr}.topbar h1{font-size:26px}}
+</style></head><body>
+<div class="demo">DEMO COPY of your WeSet console with the new job flow. Sample data, saved in this browser only. Your real app and data are not touched. <button id="reset">Reset demo</button></div>
+<div class="app-shell"><aside class="sidebar"><div class="brand"><span class="brand-mark" role="img" aria-label="WeSet logo"></span><div><strong>WeSet</strong><span class="s">Office setup console</span></div></div>
+<nav class="nav" aria-label="Main navigation"><button class="nav-item" data-nav="home" type="button">Dashboard</button><button class="nav-item" data-nav="enquiries" type="button">Enquiries</button><button class="nav-item" data-nav="customers" type="button">Clients</button><button class="nav-item" data-nav="visits" type="button">Calendar</button><button class="nav-item" data-nav="jobs" type="button">Jobs</button><button class="nav-item" data-nav="catalogue" type="button">Catalogue</button><button class="nav-item" data-nav="suppliers" type="button">Suppliers</button><button class="nav-item" data-nav="quotes" type="button">Quote requests</button><button class="nav-item" data-nav="installations" type="button">Installations</button><button class="nav-item" data-nav="accounting" type="button">Accounting</button><button class="nav-item" data-nav="users" type="button">Users</button></nav>
+<div class="sidebar-card"><span>Next action</span><strong>Customer calling? Add the client</strong><button class="btn2" style="width:100%" data-act="newCust" type="button">Add client</button></div></aside>
+<main class="main"><header class="topbar"><div><p class="eyebrow">Operations</p><h1 id="pageTitle">Dashboard</h1></div><div class="top-actions"><label>You are<select id="me" style="width:auto"><option>Owner</option><option>Dan</option><option>Sam</option><option>Priya</option></select></label><button class="btn" data-act="newCust" type="button">Add client</button></div></header>
+<div class="wrap" id="app"></div></main></div>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+var KEY="weset-console-demo-v5",TEAM=["Dan","Sam","Priya"],PEOPLE=["Owner","Dan","Sam","Priya"],ASKERS=["Client","Owner","Dan","Sam","Priya"],BTYPES=["Site visit","Supplier visit","Install","Cleaning","Other"];
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function gbp(n){return "\u00a3"+Number(n||0).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function now(){return new Date().toISOString()}
+function fmt(iso){var d=new Date(iso);return d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})+" "+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}
+function ago(h){return new Date(Date.now()-h*3600000).toISOString()}
+function dstr(off){var d=new Date(Date.now()+off*864e5);return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function fdate(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}
+var uid=0;function id(p){uid++;return p+Date.now().toString(36)+uid}
+var BRING="Tape measure, laser measure, notepad, camera or phone, floor plan template";
+var MEASURE=["Measure every room (length, width, ceiling height)","Photos of sockets, windows and doors","Check lift or stairs for deliveries","Ask about parking and delivery access","Ask what the client wants to keep"];
+function mkTodo(bring){var a=bring.split(/[,\n]/).map(function(x){return x.trim()}).filter(Boolean).map(function(t){return {t:"Bring: "+t,done:false}});return a.concat(MEASURE.map(function(t){return {t:t,done:false}}))}
+
+function seed(){
+ var C=[{id:"cu1",name:"Sara Jones",company:"Acme Ltd",phone:"020 7000 0001",email:"sara@acme.test",address:"12 High St, London E1 1AA",source:"Referral",callNotes:"Wants 12 desks and a meeting room ready by 20 Dec.",at:ago(130)},
+ {id:"cu2",name:"Tom Brook",company:"Brook & Co",phone:"020 7000 0002",email:"tom@brook.test",address:"5 Mill Rd, Leeds LS1 2AB",source:"Google",callNotes:"New office for 6 people. Asked about desks, blinds and a kitchenette. Budget not said.",at:ago(3)}];
+ var L=[{id:"l1",name:"12 desks and chairs",qty:1,price:3120,cost:2300,status:"confirmed",extra:false,confId:"c1",itemOk:true,priceOk:true},
+ {id:"l2",name:"Fridge",qty:1,price:280,cost:190,status:"confirmed",extra:true,confId:"c2",itemOk:true,priceOk:true},
+ {id:"l3",name:"Blinds (Supplier B)",qty:1,price:640,cost:470,status:"waiting",extra:true,supId:"s1",ordered:"Ordered",orderedBy:"Sam",orderedAt:ago(2)},
+ {id:"l4",name:"Key safe",qty:1,price:95,cost:60,status:"partial",extra:true,itemOk:true,priceOk:false},
+ {id:"l5",name:"Painting",qty:1,price:null,status:"waiting",extra:true,proc:{need:"Needs measuring",todos:[{t:"Measure the rooms",done:true},{t:"Get supplier quote",done:false},{t:"Agree the price with the client",done:false}]},ordered:"Work started",orderedBy:"Priya",orderedAt:ago(1)}];
+ var J=[{id:"j1",ref:"J-0042",customerId:"cu1",title:"Office setup, 12 desks",invoiced:null,lines:L,
+  events:[{id:"e1",kind:"call",text:"First call from Sara Jones. Wants the office ready by 20 Dec.",at:ago(130)},
+  {id:"e2",kind:"visit",text:"Site visit done by Dan and Sam: 4 rooms, 12 workstations. Photos taken.",at:ago(96)},
+  {id:"e3",kind:"option",text:"Sent layout options 1 and 2 by email.",at:ago(75)},
+  {id:"e4",kind:"answer",text:"Client chose option 2.",at:ago(72)},
+  {id:"e5",kind:"confirm",text:"Confirmed: 12 desks and chairs (Email). Proof: Email.",at:ago(72),lineId:"l1"},
+  {id:"e6",kind:"request",text:"Client asks for a fridge.",at:ago(30)},
+  {id:"e7",kind:"confirm",text:"Confirmed: Fridge (WhatsApp). Proof: Screenshot.",at:ago(28),lineId:"l2"},
+  {id:"e8",kind:"request",text:"Client asks about blinds, a key safe and painting.",at:ago(6)},
+  {id:"e9",kind:"supplier",text:"Supplier B quoted blinds at \u00a3640. Sent to client, waiting.",at:ago(3)},{id:"e10",kind:"risk",text:"RISK: Blinds ordered from Supplier B. Client has not confirmed the blinds or the price.",at:ago(2),lineId:"l3"},{id:"e11",kind:"risk",text:"RISK: Painting started. No price agreed and not confirmed.",at:ago(1),lineId:"l5"},{id:"e12",kind:"confirm",text:"Item only confirmed: Key safe (WhatsApp). Client said yes to a key safe, price NOT agreed.",at:ago(5),lineId:"l4"}],
+  confs:[{id:"c1",lineId:"l1",channel:"Email",note:"Option 2 layout and desks approved.",evType:"Email",evText:"From Sara: Hi, option 2 is fine, please go ahead with the desks and chairs.",file:"",at:ago(72)},
+  {id:"c2",lineId:"l2",channel:"WhatsApp",note:"yes add the fridge",evType:"Screenshot",evText:"",file:"whatsapp-sara-1642.png",at:ago(28)},{id:"c3",lineId:"l4",mode:"item",channel:"WhatsApp",note:"yes a key safe is fine",evType:"Screenshot",evText:"",file:"whatsapp-sara-1710.png",at:ago(5)}],
+  sups:[{id:"s1",supplier:"Supplier B",item:"Blinds",amount:640,lineId:"l3"},{id:"s2",supplier:"Supplier A",item:"Cupboard",amount:410,lineId:null}]},
+ {id:"j2",ref:"J-0043",customerId:"cu2",title:"New office, 6 people",invoiced:null,lines:[],
+  events:[{id:"f1",kind:"call",text:"First call from Tom Brook. New office for 6. Asked about desks, blinds, kitchenette.",at:ago(3)}],confs:[],sups:[]}];
+ var BY={e1:["Client","Owner"],e2:["Dan","Dan"],e3:["Owner","Owner"],e4:["Client","Owner"],e5:["Client","Owner"],e6:["Client","Sam"],e7:["Client","Sam"],e8:["Client","Priya"],e9:["Sam","Sam"],e10:["Sam","Sam"],e11:["Priya","Priya"],e12:["Client","Sam"],f1:["Client","Owner"]};
+ J.forEach(function(jj){jj.events.forEach(function(e){var b=BY[e.id]||["Client","Owner"];e.from=b[0];e.by=b[1]})});
+ (function(){var A=J[0];function L(i){return A.lines.filter(function(x){return x.id===i})[0]}
+  L("l3").sup={name:"Supplier B",state:"ordered",h:[{state:"requested",at:ago(80),by:"Sam",proof:"",note:"Asked for a blinds quote, 4 windows"},{state:"quoted",at:ago(50),by:"Sam",proof:"Quote email: supplier-b-quote.pdf",note:"640 for 4 blinds"},{state:"ordered",at:ago(2),by:"Sam",proof:"",note:"Ordered before the client confirmed"}]};
+  L("l4").sup={name:"Supplier A",state:"requested",h:[{state:"requested",at:ago(80),by:"Priya",proof:"",note:"Price for a key safe"}]};
+  A.sheet=[{id:"r1",name:"Layout option 2, open plan",price:0,answer:"yes",chan:"Email",at:ago(72),by:"Owner",note:"Option 2 is fine",lineId:null},
+   {id:"r2",name:"Key safe",price:95,answer:"yes",chan:"WhatsApp",at:ago(5),by:"Sam",note:"yes a key safe is fine",lineId:"l4"},
+   {id:"r3",name:"Painting, per room",price:450,answer:"question",chan:"WhatsApp",at:ago(4),by:"Priya",note:"How long would the painting take?",lineId:null},
+   {id:"r4",name:"Cupboard 2-door",price:410,answer:"pending",chan:"",at:ago(6),by:"Owner",note:"",lineId:null},
+   {id:"r5",name:"End of job clean",price:180,answer:"pending",chan:"",at:ago(6),by:"Owner",note:"",lineId:null}];
+  A.sheetSent=[{at:ago(6),by:"Owner",via:"Email",n:5}];
+  J[1].sheet=[];J[1].sheetSent=[]})();
+ var V=[{id:"v1",customerId:"cu1",jobId:"j1",date:dstr(-4),time:"10:00",who:["Dan","Sam"],access:"Ask for Sara at reception. Lift to 2nd floor.",bring:BRING,notes:"",status:"done",doneNote:"4 rooms, 12 workstations, photos taken.",todo:mkTodo(BRING).map(function(x){x.done=true;return x})},
+ {id:"v2",customerId:"cu2",jobId:"j2",date:dstr(1),time:"11:30",who:["Priya"],access:"Park behind the building. Tom will meet you at the side door.",bring:BRING,notes:"Ask about budget and move-in date.",status:"planned",doneNote:"",todo:mkTodo(BRING)}];
+ return {team:TEAM,customers:C,jobs:J,visits:V.concat([{id:"v3",customerId:"cu1",jobId:"j1",type:"Install",date:dstr(3),time:"09:00",who:["Dan","Sam"],access:"Loading bay at the back.",bring:"",notes:"Desks and chairs delivery and fitting.",status:"planned",doneNote:"",todo:[]},{id:"v4",customerId:"cu1",jobId:"j1",type:"Cleaning",date:dstr(5),time:"08:00",who:["Priya"],access:"",bring:"",notes:"Client booked a cleaning for after the install. Cleaner not chosen yet.",status:"planned",doneNote:"",todo:[]}]),ui:{view:"home",id:null},me:"Owner",seen:{Owner:ago(20),Dan:ago(200),Sam:ago(1),Priya:ago(200)}};
+}
+var S;
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!S||!S.jobs)S=seed();if(!S.enq)S.enq=seedEnq();if(!S.me)S.me="Owner";if(!S.seen)S.seen={}}
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+function toast(m){var t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){t.style.display="none"},2400)}
+function cust(i){return S.customers.filter(function(c){return c.id===i})[0]}
+function job(i){return S.jobs.filter(function(c){return c.id===i})[0]}
+function visit(i){return S.visits.filter(function(c){return c.id===i})[0]}
+function jobOf(cid){return S.jobs.filter(function(j){return j.customerId===cid})}
+function line(j,i){return j.lines.filter(function(l){return l.id===i})[0]}
+function lt(l){return (l.price||0)*(l.qty||1)}
+var KL={call:"Call",visit:"Site visit",request:"Client request",option:"Option sent",answer:"Client answer",note:"Note",confirm:"Confirmation",supplier:"Supplier",extra:"Extra added",risk:"Ordered / started"};
+function addEv(j,kind,text,lineId,from){j.events.push({id:id("e"),kind:kind,text:text,at:now(),lineId:lineId||null,by:S.me,from:from||S.me})}
+function recalc(l){l.status=(l.itemOk&&l.priceOk&&l.price!=null)?"confirmed":((l.itemOk||l.priceOk)?"partial":"waiting")}
+function isOpen(l){return l.status!=="confirmed"&&l.status!=="declined"}
+function risky(l){return !!l.ordered&&isOpen(l)}
+function riskN(j){return j.lines.filter(risky).length}
+function isNew(e){return e.by!==S.me&&e.at>(S.seen[S.me]||"1970")}
+function newN(j){return j.events.filter(isNew).length}
+function TP(v){return '<span class="pill" style="background:#efe6fb;color:#5b3aa0">'+esc(v.type||"Site visit")+'</span>'}
+function SP(v){return v.status==="done"?'<span class="pill ok">Done</span>':v.status==="cancelled"?'<span class="pill no">Cancelled</span>':'<span class="pill warn">Planned</span>'}
+function go(v,i){S.ui={view:v,id:i||null};save();render();window.scrollTo(0,0)}
+
+function stageOf(j){var vs=S.visits.filter(function(v){return v.jobId===j.id&&(v.type||"Site visit")==="Site visit"});
+ if(j.invoiced)return "Invoiced";if(!vs.length)return "Customer called";if(!vs.some(function(v){return v.status==="done"}))return "Visit booked";
+ var live=j.lines.filter(function(l){return l.status!=="declined"});if(!live.length||live.some(function(l){return l.status!=="confirmed"}))return "Options and quote";return "Confirmed, ready to invoice"}
+function rHome(){
+ var today=dstr(0),nOpen=0,nRisk=0,nProc=0,att=[],plan=S.visits.filter(function(v){return v.status==="planned"}).sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1});
+ S.jobs.forEach(function(j){j.lines.forEach(function(l){if(isOpen(l)){nOpen++;if(l.proc)nProc++;
+   if(risky(l))att.push({red:1,j:j,t:"STOP: "+l.name+" was "+l.ordered.toLowerCase()+" by "+(l.orderedBy||"?")+", not confirmed"});
+   else if(l.proc)att.push({j:j,t:l.name+": "+l.proc.need});else if(l.status==="partial")att.push({j:j,t:l.name+": price not agreed"});else att.push({j:j,t:l.name+": waiting for proof"})}});if(risky&&j.lines.some(risky))nRisk+=riskN(j)});
+ att.sort(function(a,b){return (b.red||0)-(a.red||0)});
+ var stages=["Customer called","Visit booked","Options and quote","Confirmed, ready to invoice","Invoiced"],cnt={};S.jobs.forEach(function(j){var k=stageOf(j);cnt[k]=(cnt[k]||0)+1});
+ var h='<div class="metrics"><div class="card click" data-nav="customers" role="link" tabindex="0"><span>Clients</span><b>'+S.customers.length+'</b></div><div class="card click" data-nav="visits" role="link" tabindex="0"><span>Site visits and bookings coming up</span><b>'+plan.length+'</b></div><div class="card click" data-nav="jobs" role="link" tabindex="0"><span>Items not confirmed</span><b style="color:var(--gold)">'+nOpen+'</b></div><div class="card click" data-nav="jobs" role="link" tabindex="0"><span>Ordered without confirmation</span><b style="color:'+(nRisk?"var(--red)":"var(--blue)")+'">'+nRisk+'</b></div></div>';
+ h+='<div class="card banner"><div><h3 style="margin:0 0 4px">Customer calling in?</h3><div class="muted">Log it as an enquiry. It is only a possible order until the client confirms.</div></div><button class="btn" data-act="newCust">Add client</button></div>';
+ h+='<div class="grid"><div class="stack"><div class="card" style="padding:18px"><div class="panel-head"><h3>Needs attention</h3><button class="btn2" data-nav="jobs">View all</button></div>'+(att.length?att.slice(0,8).map(function(x){return '<div class="mini" data-go="job" data-id="'+x.j.id+'"'+(x.red?' style="background:#f8e7e4;border-color:#e6b8b2"':"")+'><b>'+esc(x.t)+'</b><div class="muted">'+esc(x.j.ref)+' '+esc(cust(x.j.customerId).company||"")+'</div></div>'}).join(""):'<div class="muted">All clear.</div>')+'</div>';
+ h+='<div class="card" style="padding:18px"><div class="panel-head"><h3>Jobs by stage</h3></div>'+stages.map(function(k){return '<div class="mini" style="cursor:default;display:flex;justify-content:space-between"><span>'+k+'</span><b>'+(cnt[k]||0)+'</b></div>'}).join("")+'</div></div>';
+ h+='<div class="stack"><div class="card" style="padding:18px"><div class="panel-head"><h3>Upcoming site visits and bookings</h3><button class="btn2" data-nav="visits">Open calendar</button></div>'+(plan.length?plan.slice(0,6).map(function(v){var c=cust(v.customerId);return '<div class="mini" data-go="visit" data-id="'+v.id+'"><b>'+fdate(v.date)+' '+v.time+' \u00b7 '+esc(c.company||c.name)+'</b><div>'+TP(v)+' <span class="pill info">'+esc(v.who.join(", "))+'</span></div></div>'}).join(""):'<div class="muted">Nothing booked.</div>')+'</div>';
+ var sup=[];S.jobs.forEach(function(j){j.lines.forEach(function(l){if(l.sup&&l.sup.state!=="delivered"&&l.status!=="declined")sup.push({j:j,l:l})})});
+ h+='<div class="card" style="padding:18px"><div class="panel-head"><h3>Open with suppliers</h3><button class="btn2" data-nav="suppliers">View all</button></div>'+(sup.length?sup.map(function(x){return '<div class="mini" data-go="job" data-id="'+x.j.id+'"><b>'+esc(x.l.sup.name)+': '+esc(x.l.name)+'</b> <span class="pill '+(risky(x.l)?"no":"info")+'">'+SL[x.l.sup.state]+'</span></div>'}).join(""):'<div class="muted">Nothing open.</div>')+'</div></div></div>';
+ return h;
+}
+function rAccounting(){
+ var h='<div class="card" style="padding:18px"><div class="panel-head"><h3>Invoices from confirmed items</h3></div>',any=false;
+ S.jobs.forEach(function(j){var cs=0;j.lines.forEach(function(l){if(l.status==="confirmed")cs+=lt(l)});h+='<div class="mini" data-go="job" data-id="'+j.id+'"><b>'+esc(j.ref)+' '+esc(j.title)+'</b> <span class="muted">'+esc(cust(j.customerId).company||"")+'</span><div>'+(j.invoiced?'<span class="pill ok">Invoice '+esc(j.invoiced)+' created</span>':'<span class="pill warn">Not invoiced</span>')+' <span class="pill info">Confirmed so far '+gbp(cs)+'</span></div></div>'});
+ return h+'<div class="muted">Demo only. Your real Accounting page (reports, records) stays as it is in the current app.</div></div>';
+}
+function rOld(v){var T={quotes:["Quote requests","In the new flow, quotes come from the job: options and order sheet, then the estimate."],installations:["Installations","Install bookings are now created on the job and show in the Calendar."],users:["Users","Staff names (Dan, Sam, Priya, Owner) and who sees costs would be set here."]}[v];
+ return '<div class="card" style="padding:18px"><div class="panel-head"><h3>'+T[0]+'</h3></div><p class="muted">This page stays as it is in your current app. It is not part of this demo.</p><div class="mini" style="cursor:default">'+T[1]+'</div></div>'}
+function stat(j){
+ var live=j.lines.filter(function(l){return l.status!=="declined"}),cf=live.filter(function(l){return l.status==="confirmed"});
+ var vs=S.visits.filter(function(v){return v.jobId===j.id&&(v.type||"Site visit")==="Site visit"});
+ var steps=[["Customer created",true],["Site visit booked",vs.length>0],["Site visit done",vs.some(function(v){return v.status==="done"})],
+  ["Layout or options agreed with client",j.events.some(function(e){return e.kind==="answer"})],
+  ["Items added to the estimate",live.length>0],
+  ["All items confirmed (item and price) with proof",live.length>0&&cf.length===live.length]];
+ if(j.sups.length)steps.push(["All supplier quotes in the estimate",j.sups.every(function(x){return x.lineId})]);
+ steps.push(["Invoice created",!!j.invoiced]);
+ return {steps:steps,live:live.length,cf:cf.length,vs:vs};
+}
+
+function render(){var me=$("#me");if(me)me.value=S.me;
+ var v=S.ui.view,g=(v==="customer"||v==="customers")?"customers":(v==="visit"||v==="visits")?"visits":(["home","enquiries","catalogue","suppliers","quotes","installations","accounting","users"].indexOf(v)>=0)?v:"jobs";$("#pageTitle").textContent=({home:"Dashboard",enquiries:"Enquiries",customers:"Clients",visits:"Calendar",jobs:"Jobs",catalogue:"Catalogue",suppliers:"Suppliers",quotes:"Quote requests",installations:"Installations",accounting:"Accounting",users:"Users"})[g];
+ document.querySelectorAll(".nav-item").forEach(function(t){t.classList.toggle("is-active",t.dataset.nav===g)});
+ var h="";
+ if(v==="customers")h=rCustomers();else if(v==="customer")h=rCustomer(cust(S.ui.id));
+ else if(v==="visits")h=rVisits();else if(v==="visit")h=rVisit(visit(S.ui.id));
+ else if(v==="jobs")h=rJobs();else if(v==="catalogue")h=rCatalogue(false);else if(v==="suppliers")h=rSuppliers();else if(v==="home")h=rHome();else if(v==="enquiries")h=rEnq();else if(v==="accounting")h=rAccounting();else if(["quotes","installations","users"].indexOf(v)>=0)h=rOld(v);else h=rJob(job(S.ui.id));
+ if(S.client)h=rCatalogue(true);document.querySelector(".app-shell").classList.toggle("cm",!!S.client);
+ $("#app").innerHTML=h;
+}
+
+function rCustomers(){
+ var h='<div class="top"><div><h1 class="sec">Customers</h1><div class="muted">Start here when someone calls in.</div></div><button class="btn" data-act="newCust">+ Add client</button></div>';
+ h+=S.customers.slice().sort(function(a,b){return a.at<b.at?1:-1}).map(function(c){var js=jobOf(c.id);
+  return '<div class="card click" style="margin-bottom:10px" data-go="customer" data-id="'+c.id+'"><b>'+esc(c.company||c.name)+'</b> <span class="muted">'+esc(c.name)+' \u00b7 '+esc(c.phone)+'</span><div class="muted">'+esc(c.address)+'</div><div style="margin-top:6px">'+js.map(function(j){var s=stat(j);return '<span class="pill info">'+esc(j.ref)+' \u00b7 '+s.cf+' of '+s.live+' confirmed</span> '}).join("")+'</div></div>'}).join("");
+ return h;
+}
+function rCustomer(c){
+ var js=jobOf(c.id),vs=S.visits.filter(function(v){return v.customerId===c.id});
+ var h='<div class="back" data-go="customers">\u2190 All customers</div><div class="top"><div><h1>'+esc(c.company||c.name)+'</h1><div class="muted">Customer since '+fmt(c.at)+'</div></div><button class="btn" data-act="newVisit" data-id="'+c.id+'">Book a site visit</button></div><div class="grid"><div class="stack"><div class="card"><h3>Customer details</h3><div class="kv"><b>Contact</b><span>'+esc(c.name)+'</span><b>Company</b><span>'+esc(c.company||"-")+'</span><b>Phone</b><span>'+esc(c.phone)+'</span><b>Email</b><span>'+esc(c.email||"-")+'</span><b>Address</b><span>'+esc(c.address||"-")+'</span><b>Found us</b><span>'+esc(c.source||"-")+'</span><b>On the call</b><span>'+esc(c.callNotes||"-")+'</span></div></div></div><div class="stack">';
+ h+='<div class="card"><h3>Site visits</h3>'+(vs.length?vs.map(function(v){return '<div class="chk"><div style="flex:1"><b>'+fdate(v.date)+' '+v.time+'</b><div class="muted">'+esc(v.who.join(", "))+'</div></div><span class="pill '+(v.status==="done"?"ok":"warn")+'">'+(v.status==="done"?"Done":"Planned")+'</span><button class="btn2" data-go="visit" data-id="'+v.id+'">Open</button></div>'}).join(""):'<div class="muted">No visit booked yet. Press Book a site visit.</div>')+'</div>';
+ h+='<div class="card"><h3>Jobs</h3>'+(js.length?js.map(function(j){var s=stat(j);return '<div class="chk"><div style="flex:1"><b>'+esc(j.ref)+' '+esc(j.title)+'</b><div class="muted">'+s.cf+' of '+s.live+' items confirmed</div></div><button class="btn2" data-go="job" data-id="'+j.id+'">Open</button></div>'}).join(""):'<div class="muted">The job is created when you book the first visit.</div>')+'</div></div></div>';
+ return h;
+}
+function rVisits(){
+ var f=S.ui.filter||"";
+ var vs=S.visits.filter(function(v){return !f||v.who.indexOf(f)>=0}).sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1});
+ var today=dstr(0),up=vs.filter(function(v){return v.status==="planned"}),dn=vs.filter(function(v){return v.status!=="planned"}).reverse();
+ function grp(arr){var out="",last="";arr.forEach(function(v){if(v.date!==last){last=v.date;out+='<div class="muted" style="margin:14px 0 6px;font-weight:700">'+fdate(v.date)+(v.date===today?" (today)":"")+'</div>'}var c=cust(v.customerId);
+  out+='<div class="card click" style="margin-bottom:8px" data-go="visit" data-id="'+v.id+'"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b>'+v.time+' \u00b7 '+esc(c.company||c.name)+'</b><div class="muted">'+esc(c.address)+'</div></div><div>'+TP(v)+' <span class="pill info">'+esc(v.who.join(", "))+'</span> '+SP(v)+'</div></div></div>'});return out}
+ var h='<div class="top"><div><h1 class="sec">Calendar</h1><div class="muted">Every booking on every job: site visits, supplier visits, installs, cleaning.</div></div><div style="min-width:160px"><select id="vFilter"><option value="">Whole team</option>'+S.team.map(function(p){return '<option'+(p===f?" selected":"")+'>'+p+'</option>'}).join("")+'</select></div></div>';
+ h+='<h3>Coming up</h3>'+(up.length?grp(up):'<div class="muted">Nothing booked. Open a customer and press Book a site visit.</div>')+'<h3 style="margin-top:22px">Done</h3>'+(dn.length?grp(dn):'<div class="muted">None yet.</div>');
+ return h;
+}
+
+var CAP=["Room sizes (length, width, ceiling height)","Photos of every room","Sockets and data points","Windows and blind sizes","Lift, stairs, parking and delivery access","Existing furniture to keep or remove","What the client wants (layout, number of desks)","Budget and deadline","Decisions made on the day"];
+function rep(v){if(!v.report)v.report={happened:v.doneNote||"",wants:"",follow:"",rooms:[],photos:[],cap:CAP.map(function(t){return {t:t,done:!!v.doneNote&&v.status==="done",note:""}})};return v.report}
+function readRep(v){var r=rep(v),h=$("#rpHap");if(!h)return r;r.happened=h.value;if($("#rpCfg"))r.cfg=$("#rpCfg").value.trim();r.wants=$("#rpWants").value;r.follow=$("#rpFollow").value;
+ [].slice.call(document.querySelectorAll("[data-capnote]")).forEach(function(x){r.cap[+x.dataset.capnote].note=x.value});
+ [].slice.call(document.querySelectorAll("[data-room]")).forEach(function(x){var p=x.dataset.room.split(":");r.rooms[+p[0]][p[1]]=x.value});return r}
+function rReport(v){var r=rep(v),isD=v.status==="done";
+ var h='<h3 class="stg" style="margin-top:22px">3. During the visit</h3><div class="card big" id="stage3"><div class="panel-head"><h3>Tick off and record on site</h3>'+(isD?'<span class="pill ok">Visit completed</span>':'<span class="pill info">On site</span>')+'</div><div class="muted" style="margin-bottom:10px">Work down this list while you are there. When you finish, press Complete visit. It goes on the job timeline.</div>';
+ h+='<label>What happened on site</label><textarea id="rpHap" rows="3" placeholder="Who you met, what you saw, anything unexpected">'+esc(r.happened)+'</textarea>';
+ h+='<label style="margin-top:12px">What to capture on site</label>'+r.cap.map(function(c,i){return '<div class="chk" style="align-items:center;gap:8px;flex-wrap:wrap"><label style="font-weight:400;cursor:pointer;display:flex;gap:8px;flex:1;min-width:220px;margin:0"><input type="checkbox" data-cap="'+v.id+':'+i+'"'+(c.done?" checked":"")+'><span>'+esc(c.t)+'</span></label><input data-capnote="'+i+'" value="'+esc(c.note)+'" placeholder="Note" style="flex:1;min-width:180px"></div>'}).join("")+'<div class="muted" style="margin-top:6px">'+r.cap.filter(function(c){return c.done}).length+' of '+r.cap.length+' captured</div>';
+ h+='<label style="margin-top:12px">Office Configurator (desks and chairs with the client)</label><div class="muted" style="margin-bottom:6px">Open it with the client, press Copy summary on its Review tab, then paste it below.</div><div style="margin-bottom:8px"><a class="btn" href="'+CFGURL+'" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none;line-height:1.2;padding:12px 18px">Open configurator</a></div><textarea id="rpCfg" rows="5" placeholder="Paste the configurator summary here">'+esc(r.cfg||"")+'</textarea>'+(r.cfg?'<div style="margin-top:4px"><span class="pill ok">Summary saved on this visit and job</span></div>':"")+'<label style="margin-top:12px">Rooms measured</label>'+(r.rooms.length?r.rooms.map(function(m,i){return '<div class="row" style="margin-bottom:6px"><input data-room="'+i+':name" value="'+esc(m.name)+'" placeholder="Room"><input data-room="'+i+':size" value="'+esc(m.size)+'" placeholder="Size, e.g. 5.2 x 4.0 m, ceiling 2.6 m"><input data-room="'+i+':note" value="'+esc(m.note)+'" placeholder="Notes"></div>'}).join(""):'<div class="muted">No rooms added yet.</div>')+'<div style="margin-top:6px"><button class="btn2" data-act="addRoom" data-id="'+v.id+'">+ Add room</button></div>';
+ h+='<label style="margin-top:12px">Photos</label>'+(r.photos.length?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">'+r.photos.map(function(p){return '<span class="pill info">\ud83d\udcf7 '+esc(p)+'</span>'}).join("")+'</div>':'<div class="muted">No photos added yet.</div>')+'<div class="row" style="margin-top:6px"><input id="rpPhoto" placeholder="Photo label, e.g. Room 2 windows"><button class="btn2" data-act="addPhoto" data-id="'+v.id+'">Add photo</button></div><div class="muted">Demo only: this records a label. The real app would take or upload the picture.</div>';
+ h+='<label style="margin-top:12px">What the client wants</label><textarea id="rpWants" rows="2" placeholder="Layout, number of desks, extras they asked for">'+esc(r.wants)+'</textarea>';
+ h+='<label style="margin-top:12px">Follow-ups</label><textarea id="rpFollow" rows="2" placeholder="Quotes to get, options to send, things to check">'+esc(r.follow)+'</textarea>';
+ h+='<div class="row" style="margin-top:14px"><button class="btn2" data-act="saveRep" data-id="'+v.id+'">Save report</button>'+(isD?'':'<button class="btn" data-act="finishRep" data-id="'+v.id+'">Complete visit</button>')+'</div></div>';
+ return h}
+function rSiteCard(j){var vs=S.visits.filter(function(v){return v.jobId===j.id&&(v.type||"Site visit")==="Site visit"}).sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1});
+ var h='<div class="card big" style="margin-bottom:16px"><div class="panel-head"><h3>Site visit</h3><button class="btn" data-act="newVisit" data-id="'+j.customerId+'">'+(vs.length?"Book another visit":"Book site visit")+'</button></div>';
+ if(!vs.length)h+='<div class="muted">No site visit booked yet. Step 1: book it here. Then before you go, and during the visit, are on the visit page.</div>';
+ h+=vs.map(function(v){var r=v.report,n=r?r.cap.filter(function(c){return c.done}).length+" of "+r.cap.length+" captured, "+r.rooms.length+" rooms, "+r.photos.length+" photos":"Report not started";
+  return '<div class="chk" style="flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>'+fdate(v.date)+' '+v.time+'</b> '+SP(v)+'<div class="muted">'+esc(v.who.join(", "))+(v.access?" \u00b7 "+esc(v.access):"")+'</div><div class="muted">'+(v.status==="cancelled"?"Cancelled":n)+'</div>'+(r&&r.cfg?'<div style="margin-top:6px"><span class="pill ok">Configurator summary saved</span><pre style="white-space:pre-wrap;font:inherit;font-size:13px;background:#f4f8f7;border-radius:6px;padding:8px;margin:6px 0 0;max-height:120px;overflow:auto">'+esc(r.cfg)+'</pre></div>':"")+'</div><div><button class="btn2" data-go="visit" data-id="'+v.id+'">'+(v.status==="done"?"Open report":"Open visit (before and during)")+'</button></div></div>'}).join("");
+ return h+'</div>'}
+
+var ESTEPS=[["new","New call"],["fee","Visit fee agreed and paid"],["booked","Site visit booked"],["done","Site visit done"],["quote","Quote or options sent"],["confirmed","Client confirmed (becomes a job)"],["lost","Lost"]],LOST=["Price too high","Went with someone else","Not ready yet","Could not reach them","Other"],CFGURL="https://comfy-cascaron-59b446.netlify.app/";
+function seedEnq(){return [
+ {id:"q1",name:"Maya Green",company:"Green Studio",phone:"020 7000 0003",email:"maya@green.test",address:"8 Dock Rd, London E16",source:"Google",want:"Desks for 4 and a small meeting table",budget:"Around 3,000",at:ago(2),stage:"new",fee:null,customerId:null},
+ {id:"q2",name:"Ben Hart",company:"Hart Legal",phone:"020 7000 0004",email:"ben@hart.test",address:"21 King St, Manchester",source:"Referral",want:"Full fit-out for 10, blinds and a kitchenette",budget:"Not said",at:ago(26),stage:"fee",fee:{amt:90,credit:false,at:ago(20)},customerId:null},
+ {id:"q3",name:"Tom Brook",company:"Brook & Co",phone:"020 7000 0002",email:"tom@brook.test",address:"5 Mill Rd, Leeds LS1 2AB",source:"Google",want:"New office for 6 people. Desks, blinds and a kitchenette.",budget:"Not said",at:ago(30),stage:"booked",fee:{amt:90,credit:false,at:ago(28)},customerId:"cu2"},
+ {id:"q4",name:"Sara Jones",company:"Acme Ltd",phone:"020 7000 0001",email:"sara@acme.test",address:"12 High St, London E1 1AA",source:"Referral",want:"12 desks and a meeting room by 20 Dec.",budget:"Around 8,000",at:ago(130),stage:"confirmed",fee:{amt:90,credit:true,at:ago(128)},customerId:"cu1"}]}
+function enq(i){return S.enq.filter(function(e){return e.id===i})[0]}
+function stName(k){return ESTEPS.filter(function(x){return x[0]===k})[0][1]}
+function rEnq(){
+ var open=S.enq.filter(function(e){return e.stage!=="confirmed"&&e.stage!=="lost"});
+ var h='<div class="top"><div><h1 class="sec">Enquiries</h1><div class="muted">A call is a possible order, not an order. It becomes a job only when the client confirms.</div></div><button class="btn" data-act="newEnq">Add enquiry</button></div>';
+ h+='<div class="steps s7">'+ESTEPS.map(function(x){var n=S.enq.filter(function(e){return e.stage===x[0]}).length;return '<div class="stp'+(x[0]==="lost"?"":(n?" ok":""))+'" style="font-size:12px;padding:8px"><span style="margin:0 0 3px;font-size:18px;color:#16201f;font-weight:700">'+n+'</span>'+esc(x[1])+'</div>'}).join("")+'</div>';
+ var ord=["new","fee","booked","done","quote","confirmed","lost"];
+ h+=S.enq.slice().sort(function(a,b){return ord.indexOf(a.stage)-ord.indexOf(b.stage)||(a.at<b.at?1:-1)}).map(rEnqCard).join("");
+ return h}
+function rEnqCard(e){
+ var vs=e.customerId?S.visits.filter(function(v){return v.customerId===e.customerId&&(v.type||"Site visit")==="Site visit"})[0]:null,jb=e.customerId?jobOf(e.customerId)[0]:null;
+ var idx=ESTEPS.map(function(x){return x[0]}).indexOf(e.stage);
+ var trail='<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">'+ESTEPS.slice(0,6).map(function(x,i){var on=e.stage!=="lost"&&i<=idx;return '<span class="pill" style="'+(on?"background:#d9f2dd;color:#166b2a":"background:#eef2f2;color:#6a7a7c")+'">'+(on?"\u2713 ":"")+esc(x[1])+'</span>'}).join("")+(e.stage==="lost"?'<span class="pill no">Lost: '+esc(e.lost||"")+'</span>':"")+'</div>';
+ var h='<div class="card" style="margin-bottom:12px"><div class="panel-head"><div><b style="font-size:17px">'+esc(e.company||e.name)+'</b> <span class="muted">'+esc(e.name)+' \u00b7 '+esc(e.phone)+(e.email?" \u00b7 "+esc(e.email):"")+'</span></div><span class="pill '+(e.stage==="confirmed"?"ok":e.stage==="lost"?"no":"info")+'">'+esc(stName(e.stage))+'</span></div>';
+ h+='<div class="muted">'+esc(e.address)+' \u00b7 found us: '+esc(e.source||"-")+' \u00b7 called '+fmt(e.at)+'</div><div style="margin-top:6px"><b>Wants:</b> '+esc(e.want||"-")+' \u00b7 <b>Budget:</b> '+esc(e.budget||"-")+'</div>'+trail;
+ if(e.fee)h+='<div class="muted">Visit fee '+gbp(e.fee.amt)+' inc VAT paid'+(e.fee.credit?", comes off the order price if they go ahead":", not credited to the order")+'.</div>';
+ var b="";
+ if(e.stage==="new")b='<div class="row" style="align-items:end"><div><label>Visit fee, inc VAT</label><input id="fee-'+e.id+'" value="90"></div><label style="font-weight:400;display:flex;gap:8px;align-items:center;margin:0 0 10px"><input type="checkbox" id="cr-'+e.id+'">Fee comes off the order price if they go ahead (not decided yet)</label><button class="btn" data-act="enqFee" data-id="'+e.id+'">Fee agreed and paid</button></div><div class="muted">The visit cannot be booked until the fee is paid.</div>';
+ if(e.stage==="fee")b='<button class="btn" data-act="enqBook" data-id="'+e.id+'">Book site visit</button>';
+ if(e.stage==="booked"&&vs)b='<button class="btn" data-go="visit" data-id="'+vs.id+'">Open visit (before and during)</button> <span class="muted">'+fdate(vs.date)+' '+vs.time+' \u00b7 completing the visit moves this on.</span>';
+ if(e.stage==="done"){b='<button class="btn" data-act="enqQuote" data-id="'+e.id+'">Quote or options sent</button>'+(vs&&vs.report&&vs.report.cfg?' <span class="pill ok">Configurator summary saved</span>':"")}
+ if(e.stage==="quote")b='<button class="btn" data-act="enqConfirm" data-id="'+e.id+'">Client confirmed</button>';
+ if(jb&&e.stage!=="lost")b+=' <button class="btn2" data-go="job" data-id="'+jb.id+'">Open job '+esc(jb.ref)+'</button>';
+ if(e.stage!=="lost"&&e.stage!=="confirmed")b+=' <button class="btn2" data-act="enqLost" data-id="'+e.id+'">Mark lost</button>';
+ return h+(b?'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px">'+b+'</div>':"")+'</div>'}
+function rVisit(v){
+ var c=cust(v.customerId),j=job(v.jobId);
+ var h='<div class="back" data-go="visits">\u2190 Calendar</div><div class="top"><div><div class="muted">'+((v.type||"Site visit")==="Site visit"?"Before you go":esc(v.type)+" booking")+'</div><h1>'+esc(c.company||c.name)+'</h1><div class="muted">'+fdate(v.date)+' at '+v.time+' \u00b7 '+esc(v.who.join(", "))+'</div></div>'+(v.status==="done"?'<span class="pill ok">Visit done</span>':'<button class="btn" data-act="doneVisit" data-id="'+v.id+'">'+((v.type||"Site visit")==="Site visit"?"Go to during the visit":"Mark visit done")+'</button>')+'</div>';
+ var isS=(v.type||"Site visit")==="Site visit",tk=v.todo.filter(function(t){return t.done}).length,rp=isS?rep(v):null;
+ if(isS){h+='<div class="steps"><div class="stp ok"><b>1</b> Book the visit<span>Booked</span></div><div class="stp'+(tk===v.todo.length&&v.todo.length?" ok":"")+'"><b>2</b> Before you go<span>'+tk+' of '+v.todo.length+' ticked</span></div><div class="stp'+(v.status==="done"?" ok":"")+'"><b>3</b> During the visit<span>'+(v.status==="done"?"Completed":rp.cap.filter(function(c){return c.done}).length+" of "+rp.cap.length+" captured")+'</span></div></div>'}
+ h+='<div class="card big stage"><div class="panel-head"><h3>1. Book the visit</h3>'+(v.status==="planned"?'<button class="btn2" data-act="resched" data-id="'+v.id+'">Change booking</button>':"")+'</div><div class="kv"><b>When</b><span>'+fdate(v.date)+' at '+v.time+'</span><b>Who is going</b><span>'+esc(v.who.join(", "))+'</span><b>Access</b><span>'+esc(v.access||"-")+'</span><b>Status</b><span>'+SP(v)+'</span></div></div>';
+ if(isS)h+='<h3 class="stg">2. Before you go</h3><div class="muted" style="margin-bottom:8px">Everything to know and bring before you arrive.</div>';
+ h+='<div class="grid"><div class="stack"><div class="card big"><h3>Customer</h3><div class="kv"><b>Contact</b><span>'+esc(c.name)+'</span><b>Phone</b><span>'+esc(c.phone)+'</span><b>Email</b><span>'+esc(c.email||"-")+'</span><b>Address</b><span>'+esc(c.address)+'</span><b>Found us</b><span>'+esc(c.source||"-")+'</span></div></div>';
+ h+='<div class="card"><h3>What they asked on the call</h3><div>'+esc(c.callNotes||"Nothing recorded.")+'</div></div>';
+ h+='<div class="card"><h3>Access and notes</h3><div class="kv"><b>Access</b><span>'+esc(v.access||"-")+'</span><b>Notes</b><span>'+esc(v.notes||"-")+'</span></div></div></div>';
+ h+='<div class="stack"><div class="card"><h3>Bring and check</h3><div class="muted">Tick before you leave.</div>'+(v.todo.length?"":'<div class="muted">Nothing to tick for this booking.</div>')+v.todo.map(function(t,i){return '<label class="chk" style="font-weight:400;cursor:pointer"><input type="checkbox" data-tick="'+v.id+':'+i+'"'+(t.done?" checked":"")+'><span'+(t.done?' style="color:#9aa5a7;text-decoration:line-through"':"")+'>'+esc(t.t)+'</span></label>'}).join("")+'<div class="muted" style="margin-top:8px">'+v.todo.filter(function(t){return t.done}).length+' of '+v.todo.length+' ticked</div></div>';
+ 
+ if(j)h+='<div class="card"><h3>Job</h3><div class="chk" style="border:0"><div style="flex:1"><b>'+esc(j.ref)+' '+esc(j.title)+'</b></div><button class="btn2" data-go="job" data-id="'+j.id+'">Open job</button></div></div>';
+ h+='</div></div>';if((v.type||"Site visit")==="Site visit")h+=rReport(v);return h;
+}
+function rJobs(){
+ var h='<div class="top"><div><h1 class="sec">Jobs</h1><div class="muted">Where each project stands.</div></div></div>';
+ h+=S.jobs.map(function(j){var c=cust(j.customerId),s=stat(j),nxt=s.steps.filter(function(x){return !x[1]})[0];
+  return '<div class="card click" style="margin-bottom:10px" data-go="job" data-id="'+j.id+'"><b>'+esc(j.ref)+' '+esc(j.title)+'</b> <span class="muted">'+esc(c.company||c.name)+'</span><div style="margin-top:6px"><span class="pill info">'+s.cf+' of '+s.live+' items confirmed</span> '+(riskN(j)?'<span class="pill no">'+riskN(j)+' ordered, not confirmed</span> ':"")+(procN(j)?'<span class="pill" style="background:#efe6fb;color:#5b3aa0">'+procN(j)+' need process</span> ':"")+(newN(j)?'<span class="pill warn">'+newN(j)+' new since you looked</span> ':"")+(nxt?'<span class="pill warn">Next: '+esc(nxt[0])+'</span>':'<span class="pill ok">All done</span>')+'</div></div>'}).join("");
+ return h;
+}
+function pillFor(l){
+ if(l.proc&&isOpen(l))return '<span class="pill" style="background:#efe6fb;color:#5b3aa0">'+esc(l.proc.need)+'</span>';
+ if(l.status==="confirmed")return '<span class="pill ok">Confirmed</span>';
+ if(l.status==="declined")return '<span class="pill no">Declined</span>';
+ if(l.status==="partial")return '<span class="pill warn">'+(l.itemOk?"Item OK, price not agreed":"Price OK, item not confirmed")+'</span>';
+ return '<span class="pill warn">'+(l.price==null?"No price":"Waiting")+'</span>';
+}
+function rJob(j){
+ var c=cust(j.customerId),s=stat(j),done=s.steps.filter(function(x){return x[1]}),todo=s.steps.filter(function(x){return !x[1]}),nw=newN(j);
+ var h='<div class="back" data-go="customer" data-id="'+c.id+'">\u2190 '+esc(c.company||c.name)+'</div><div class="top"><div><div class="muted">Job '+esc(j.ref)+' \u00b7 '+esc(c.company||c.name)+' \u00b7 '+esc(c.address)+'</div><h1>'+esc(j.title)+'</h1></div><button class="btn" data-act="log" data-job="'+j.id+'">Log a confirmation</button></div>';
+ if(nw)h+='<div class="alert y" style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><span>'+nw+' new on this job since you ('+esc(S.me)+') last looked. Marked NEW in the timeline.</span><button class="btn2" data-act="seen">Mark as seen</button></div>';
+ h+='<div class="card big" style="margin-bottom:16px"><h3>Where this job stands</h3><div class="grid"><div><div class="muted" style="font-weight:700;margin-bottom:4px">Done so far</div>'+(done.map(function(x){return '<div class="st"><span class="pill ok">\u2713</span><span>'+esc(x[0])+'</span></div>'}).join("")||'<div class="muted">Nothing yet</div>')+'</div><div><div class="muted" style="font-weight:700;margin-bottom:4px">Still to do</div>'+(todo.map(function(x){return '<div class="st"><span class="pill warn">\u25cb</span><span>'+esc(x[0])+'</span></div>'}).join("")||'<div class="muted">Nothing left</div>')+'</div></div><div style="margin-top:8px"><span class="pill info">'+s.cf+' of '+s.live+' items confirmed (item and price) with proof</span>'+(riskN(j)?' <span class="pill no">'+riskN(j)+' ordered or started without confirmation</span>':"")+'</div></div>';
+ h+=rSiteCard(j);
+ var a=[];
+ j.lines.forEach(function(l){if(risky(l))a.push({red:1,t:"STOP: "+esc(l.name)+" was "+esc(l.ordered.toLowerCase())+" by "+esc(l.orderedBy||"?")+" but the client has not confirmed it with proof and an agreed price. Call the client before any more money is spent."})});
+ j.lines.forEach(function(l){if(l.proc&&isOpen(l))a.push({t:esc(l.name)+": "+esc(l.proc.need)+". Still to do: "+(l.proc.todos.filter(function(x){return !x.done}).map(function(x){return esc(x.t)}).join(", ")||"agree the price and confirm with proof")+". It is not confirmed."});else if(l.status==="partial")a.push({t:l.itemOk?esc(l.name)+": client confirmed the item but the price ("+(l.price==null?"none":gbp(lt(l)))+") is not agreed yet. It stays off the invoice."+"":esc(l.name)+": price agreed but the item is not confirmed."});
+  else if(l.status==="waiting")a.push({t:l.price==null?esc(l.name)+": no price yet, nothing to confirm":esc(l.name)+" ("+gbp(lt(l))+") has no proof of confirmation yet"})});
+ j.sups.forEach(function(x){if(!x.lineId)a.push({t:"Supplier quote not in the estimate: "+esc(x.item)+" "+gbp(x.amount)+" ("+esc(x.supplier)+")"})});
+ var op=j.events.filter(function(e){return e.kind==="option"}).map(function(e){return e.at}).sort().pop(),an=j.events.filter(function(e){return e.kind==="answer"}).map(function(e){return e.at}).sort().pop();
+ if(op&&(!an||an<op))a.push({t:"A layout or option was sent and the client has not answered"});
+ if(!s.vs.length)a.push({t:"No site visit booked yet"});
+ if(j.invoiced)a.push({t:"Invoice already created ("+esc(j.invoiced)+")"});
+ h+='<div class="card" style="margin-bottom:16px"><h3>Needs attention</h3>'+(a.length?a.map(function(x){return '<div class="alert'+(x.red?"":" y")+'">'+x.t+'</div>'}).join(""):'<div class="muted">All clear.</div>')+'</div>';
+ h+=rProc(j);
+ h+=rSheet(j).replace('<div class="card">','<div class="card" style="margin-bottom:16px">');
+ h+='<div class="grid"><div class="stack"><div class="card"><h3>Timeline (one shared list for the whole team)</h3><div class="tl">';
+ h+=j.events.slice().sort(function(a,b){return a.at<b.at?1:-1}).map(function(e){var l=e.lineId?line(j,e.lineId):null;
+  var pill=(l&&e.kind==="confirm")?' '+pillFor(l):(e.kind==="risk"?' <span class="pill no">RISK</span>':"");
+  return '<div class="ev'+(e.kind==="risk"?" rk":(l&&isOpen(l)?" u":""))+(isNew(e)?" nw":"")+'"><div class="t">'+esc(KL[e.kind]||"Event")+pill+'</div><div>'+esc(e.text)+'</div><div class="muted">'+((e.from&&e.from!==e.by)?"Asked by "+esc(e.from)+" \u00b7 ":"")+'Logged by '+esc(e.by||"?")+' \u00b7 '+fmt(e.at)+'</div></div>'}).join("");
+ h+='</div><div class="add"><div class="row"><select id="evKind" class="fix" style="width:170px"><option value="call">Call</option><option value="request">Client request</option><option value="option">Option / layout sent</option><option value="answer">Client answer</option><option value="note">Note</option></select><select id="evFrom" class="fix" style="width:150px">'+ASKERS.map(function(p){return '<option value="'+p+'">Asked by '+p+'</option>'}).join("")+'</select></div><div class="row"><input id="evText" placeholder="What happened or was asked?"></div><div class="row"><button class="btn2" data-act="evAdd" data-job="'+j.id+'">Add to timeline as '+esc(S.me)+'</button></div></div></div>';
+ var bk=S.visits.filter(function(v){return v.jobId===j.id}).sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1});
+ h+='<div class="card"><h3>Bookings on this job</h3>'+(bk.length?bk.map(function(v){return '<div class="chk" style="flex-wrap:wrap"><div style="flex:1;min-width:150px">'+TP(v)+' <b>'+fdate(v.date)+' '+v.time+'</b><div class="muted">'+esc(v.who.join(", "))+(v.notes?" \u00b7 "+esc(v.notes):"")+'</div></div><div>'+SP(v)+(v.status==="planned"?' <button class="btn2" data-act="bookSt" data-id="'+v.id+'" data-st="done">Done</button> <button class="btn2" data-act="bookSt" data-id="'+v.id+'" data-st="cancelled">Cancel</button>':"")+'</div></div>'}).join(""):'<div class="muted">No bookings yet.</div>')+'<div style="margin-top:10px"><button class="btn2" data-act="newBook" data-job="'+j.id+'">+ Add booking (visit, install, cleaning)</button></div></div></div>';
+ h+='<div class="stack"><div class="card"><h3>Estimate</h3><div style="overflow:auto"><table><tr><th>Item</th><th>Qty</th><th>Price</th><th>Status</th><th></th></tr>';
+ j.lines.forEach(function(l){var cls=risky(l)?"rk":(isOpen(l)?"un":(l.status==="declined"?"dc":""));
+  var ob=l.ordered?(risky(l)?'<div><span class="pill no">'+esc(l.ordered.toUpperCase())+', NOT CONFIRMED</span></div>':'<div><span class="pill info">'+esc(l.ordered)+'</span></div>'):"";
+  var act=isOpen(l)?'<button class="btn sm" data-act="log" data-job="'+j.id+'" data-line="'+l.id+'">'+(l.status==="partial"&&l.itemOk?"Agree price":"Confirm")+'</button> <button class="btn2" data-act="dec" data-job="'+j.id+'" data-line="'+l.id+'">Decline</button>':(l.status==="declined"?'<button class="btn2" data-act="reopen" data-job="'+j.id+'" data-line="'+l.id+'">Reopen</button>':"");
+  if(l.status!=="declined"&&!l.ordered)act+=' <button class="btn2" data-act="order" data-job="'+j.id+'" data-line="'+l.id+'">Ordered / started</button>';
+  h+='<tr class="'+cls+'"><td>'+esc(l.name)+(l.extra?' <span class="muted">extra</span>':"")+ob+'</td><td>'+l.qty+'</td><td>'+(l.price==null?"TBC":gbp(l.price))+(isOwner()&&l.cost!=null?'<div class="muted">cost '+gbp(l.cost)+'</div>':"")+(l.price!=null&&!l.priceOk&&l.status!=="declined"?'<div class="muted" style="color:#a02323">price not agreed</div>':"")+'</td><td>'+pillFor(l)+'</td><td>'+act+'</td></tr>'});
+ if(!j.lines.length)h+='<tr><td colspan="5" class="muted">No items yet. Add what the client asked for below.</td></tr>';
+ var cs=0,un=0;j.lines.forEach(function(l){if(l.status==="confirmed")cs+=lt(l);else if(isOpen(l))un+=lt(l)});
+ h+='</table></div><div style="margin-top:10px"><div class="sum"><span>Confirmed so far (item and price)</span><b>'+gbp(cs)+'</b></div><div class="sum muted"><span>Not confirmed (left off the invoice)</span><span>'+gbp(un)+'</span></div></div>';
+ if(isOwner()){var mg=0,mc=0;j.lines.forEach(function(l){if(l.status==='confirmed'&&l.cost!=null){mg+=(l.price-l.cost)*l.qty;mc+=l.price*l.qty}});h+='<div class="alert y" style="background:#e4f1ef;border-color:#b6d6d1;color:#145c58">Owner only: margin on confirmed items '+gbp(mg)+(mc?' ('+Math.round(mg/mc*100)+'%)':'')+'. The client never sees costs.</div>'}
+ h+='<div class="add"><div class="muted" style="margin-bottom:6px">Add an item or extra (price can be left empty)</div><div class="row"><input id="xName" placeholder="e.g. Painting"><input id="xPrice" type="number" step="0.01" min="0" placeholder="Price" style="max-width:110px"><input id="xQty" type="number" min="1" value="1" style="max-width:70px"></div><div class="row"><select id="xFrom">'+ASKERS.map(function(p){return '<option value="'+p+'">Asked by '+p+'</option>'}).join("")+'</select><button class="btn2" data-act="xAdd" data-job="'+j.id+'">Add</button></div></div>';
+ h+='<div style="margin-top:12px"><button class="btn" data-act="inv" data-job="'+j.id+'"'+(cs===0?" disabled":"")+'>Create invoice from confirmed items</button></div></div>';
+ h+='<div class="card"><h3>Supplier quotes</h3><div style="overflow:auto"><table><tr><th>Supplier</th><th>Item</th><th>Quote</th><th></th></tr>'+(j.sups.map(function(x){var l=x.lineId?line(j,x.lineId):null;return '<tr><td>'+esc(x.supplier)+'</td><td>'+esc(x.item)+'</td><td>'+gbp(x.amount)+'</td><td>'+(x.lineId?'<span class="pill info">In estimate</span>'+(l&&!l.ordered?' <button class="btn2" data-act="order" data-job="'+j.id+'" data-line="'+l.id+'">Order from supplier</button>':""):'<button class="btn2" data-act="supEst" data-job="'+j.id+'" data-sup="'+x.id+'">Add to estimate</button>')+'</td></tr>'}).join("")||'<tr><td colspan="4" class="muted">No supplier quotes yet.</td></tr>')+'</table></div><div class="add"><div class="row"><input id="sName" placeholder="Supplier"><input id="sItem" placeholder="Item, e.g. Blinds"><input id="sAmt" type="number" step="0.01" min="0" placeholder="Quote" style="max-width:110px"></div><div class="row"><button class="btn2" data-act="sAdd" data-job="'+j.id+'">Add supplier quote</button></div></div></div>';
+ h+=rTrack(j);
+ var ML={both:"Item + price",item:"Item only, price NOT agreed",price:"Price only"};
+ h+='<div class="card"><h3>Confirmation log (with proof)</h3>'+(j.confs.length?j.confs.slice().sort(function(a,b){return a.at<b.at?1:-1}).map(function(k){var l=line(j,k.lineId);return '<div style="padding:8px 0;border-top:1px solid #eef1f0"><b>'+esc(l?l.name:"Item")+'</b> <span class="pill '+(k.mode==="item"?"warn":"ok")+'">'+ML[k.mode||"both"]+(k.price!=null&&k.mode!=="item"?" "+gbp(k.price):"")+'</span> <span class="pill info">'+esc(k.channel)+'</span> <span class="pill ok">Proof: '+esc(k.evType)+'</span><div>'+esc(k.note||"")+'</div>'+(k.file?'<div class="muted">File: '+esc(k.file)+'</div>':"")+(k.evText?'<div class="muted" style="background:#f7faf9;border-radius:8px;padding:6px 8px;margin-top:4px">\u201c'+esc(k.evText)+'\u201d</div>':"")+'<div class="muted">'+fmt(k.at)+'</div></div>'}).join(""):'<div class="muted">Nothing confirmed yet.</div>')+'</div></div></div>';
+ return h;
+}
+
+var SL={requested:"Requested",quoted:"Quote received",accepted:"Accepted by us",ordered:"Ordered",delivered:"Delivered"},STATES=["requested","quoted","accepted","ordered","delivered"];
+var CATALOG=[{id:"k1",cost:170,mode:"fixed",cat:"Desks",name:"Straight desk 140cm",price:260,c:"#cfe5e1"},{id:"k2",cost:320,mode:"fixed",cat:"Desks",name:"Bench desk, 2 people",price:480,c:"#d9e8f5"},{id:"k3",cost:360,mode:"fixed",cat:"Desks",name:"Standing desk",price:520,c:"#e6e0f3"},
+{id:"k4",cost:85,mode:"fixed",cat:"Chairs",name:"Task chair",price:140,c:"#f6e3c8"},{id:"k5",cost:180,mode:"style",cat:"Chairs",name:"Executive chair",price:290,c:"#f3d5d5"},
+{id:"k6",cost:260,mode:"fixed",cat:"Storage",name:"Cupboard 2-door",price:410,c:"#dfe9d0"},{id:"k7",cost:55,mode:"fixed",cat:"Storage",name:"Pedestal drawers",price:95,c:"#d5e8ee"},
+{id:"k8",cost:90,mode:"measure",cat:"Blinds",name:"Roller blind, per window",price:160,c:"#f1e7c4"},{id:"k9",cost:190,mode:"fixed",cat:"Kitchen",name:"Fridge",price:280,c:"#d6e4f0"},{id:"k10",cost:55,mode:"fixed",cat:"Kitchen",name:"Kettle and microwave pack",price:90,c:"#f0dcd0"},
+{id:"k11",cost:270,mode:"measure",cat:"Painting",name:"Painting, per room",price:450,c:"#e3d9ef"},{id:"k12",cost:100,mode:"quote",cat:"Cleaning",name:"End of job clean",price:180,c:"#d2ece3"},{id:"k13",cost:60,mode:"fixed",cat:"Extras",name:"Key safe",price:95,c:"#e8e3d6"}];
+var LAYOUTS=[{id:"y1",cost:0,mode:"measure",name:"Layout 1: open plan",desc:"12 desks in two rows, meeting corner",t:1},{id:"y2",cost:0,mode:"measure",name:"Layout 2: two rooms",desc:"Desks left, meeting room right",t:2},{id:"y3",cost:0,mode:"measure",name:"Layout 3: team islands",desc:"3 islands of 4 desks",t:3}];
+function lay(t){var r='<svg viewBox="0 0 200 120" style="width:100%;height:120px;background:#f3f7f6;border-radius:10px"><rect x="4" y="4" width="192" height="112" fill="none" stroke="#9bb8b3" stroke-width="2"/>',i,k;
+ if(t===1){for(k=0;k<2;k++)for(i=0;i<6;i++)r+='<rect x="'+(14+i*30)+'" y="'+(k?72:20)+'" width="22" height="14" fill="#145c58"/>';r+='<ellipse cx="100" cy="54" rx="26" ry="7" fill="#e0a100"/>'}
+ if(t===2){r+='<line x1="100" y1="4" x2="100" y2="116" stroke="#9bb8b3" stroke-width="3"/>';for(k=0;k<2;k++)for(i=0;i<3;i++)r+='<rect x="'+(12+i*28)+'" y="'+(k?72:24)+'" width="22" height="14" fill="#145c58"/>';r+='<ellipse cx="150" cy="60" rx="32" ry="16" fill="#e0a100"/>'}
+ if(t===3){for(i=0;i<3;i++){var ox=14+i*62;r+='<rect x="'+ox+'" y="30" width="24" height="18" fill="#145c58"/><rect x="'+(ox+26)+'" y="30" width="24" height="18" fill="#145c58"/><rect x="'+ox+'" y="56" width="24" height="18" fill="#145c58"/><rect x="'+(ox+26)+'" y="56" width="24" height="18" fill="#145c58"/>'}}
+ return r+'</svg>'}
+var MODEL={fixed:"Fixed price",measure:"Needs measuring",quote:"Needs supplier quote",style:"Needs style choice"};
+var PROC={measure:["Needs measuring",["Measure on site","Get supplier quote","Agree the price with the client"]],quote:["Needs supplier quote",["Get supplier quote","Agree the price with the client"]],style:["Needs style choice",["Client chooses the style","Get supplier quote","Agree the price with the client"]]};
+function isOwner(){return S.me==="Owner"}
+function procN(j){return j.lines.filter(function(l){return l.proc&&isOpen(l)}).length}
+function tileInfo(x,cl,pr){
+ var m=x.mode||"measure",t;
+ if(cl)return '<div class="muted">'+x.cat+(m==="fixed"?(pr?" \u00b7 "+gbp(x.price):""):" \u00b7 price after we measure")+'</div>';
+ t='<div class="muted">'+x.cat+(pr?" \u00b7 client "+gbp(x.price):"")+'</div><div style="margin:3px 0"><span class="pill '+(m==="fixed"?"ok":"warn")+'">'+MODEL[m]+'</span></div>';
+ if(isOwner()&&x.cost!=null&&x.price)t+='<div class="muted" style="color:#145c58">Cost '+gbp(x.cost)+' \u00b7 margin '+gbp(x.price-x.cost)+' ('+Math.round((x.price-x.cost)/x.price*100)+'%)</div>';
+ return t}
+function pickNote(r){return r.mode&&r.mode!=="fixed"?'<div class="muted" style="margin-top:6px">We will measure and confirm the price with you.</div>':(r.mode==="fixed"?'<div class="muted" style="margin-top:6px;color:#17703d">Confirmed.</div>':"")}
+function doPick(cj,it,pk){
+ var nm=it.name,ex=onSheet(cj,nm);
+ if(ex&&!pk){toast("Already on the sheet");return}
+ var r=ex||{id:id("r"),name:nm,price:it.price||0,cost:it.cost||0,mode:it.mode||"measure",qty:1,answer:"pending",chan:"",at:now(),by:S.me,note:"",lineId:null};
+ if(!ex)sh(cj).push(r);
+ if(!pk){addEv(cj,"option","Added to options sheet: "+nm+(r.price?" "+gbp(r.price):"")+".");save();render();toast("Added to the sheet of "+cj.ref);return}
+ var old=r.lineId&&line(cj,r.lineId);if(old&&old.status!=="declined"){toast("Already picked");return}
+ r.answer="yes";r.chan="In person (tablet)";r.at=now();r.note="Picked by the client on the tablet";r.mode=r.mode||it.mode||"measure";
+ var fixed=r.mode==="fixed"&&r.price>0&&r.cost>0;
+ var l={id:id("l"),name:nm,qty:1,price:fixed?r.price:null,cost:r.cost||null,status:"waiting",extra:true,itemOk:false,priceOk:false};
+ cj.lines.push(l);r.lineId=l.id;
+ if(fixed){l.itemOk=true;l.priceOk=true;recalc(l);cj.confs.push({id:id("c"),lineId:l.id,mode:"both",price:r.price,channel:"In person (tablet)",note:"Client picked it on the tablet. Fixed price, cost and client price known.",evType:"Tablet pick (recorded in app)",evText:"",file:"",at:now()});addEv(cj,"confirm","Confirmed on the tablet: "+nm+" "+gbp(r.price)+" (fixed price). Logged by "+S.me+".",l.id,"Client");toast("Confirmed: fixed price")}
+ else{var P=PROC[r.mode]||PROC.measure;l.proc={need:P[0],todos:P[1].map(function(t){return {t:t,done:false}})};addEv(cj,"answer","Client picked "+nm+" on the tablet. NOT confirmed: "+P[0]+".",l.id,"Client");toast("Picked. Not confirmed: "+P[0])}
+ save();render();
+}
+function rProc(j){
+ var ls=j.lines.filter(function(l){return l.proc&&isOpen(l)});if(!ls.length)return "";
+ var h='<div class="card" style="margin-bottom:16px;border-left:5px solid #5b3aa0"><h3>Needs process (not confirmed yet)</h3><div class="muted" style="margin-bottom:6px">These were picked but the price or details are not settled. They stay off the invoice until confirmed.</div>';
+ ls.forEach(function(l){var left=l.proc.todos.filter(function(x){return !x.done}).length;h+='<div style="padding:8px 0;border-top:1px solid #eef1f0"><b>'+esc(l.name)+'</b> '+pillFor(l)+l.proc.todos.map(function(x,i){return '<label class="chk" style="font-weight:400;cursor:pointer;border:0;padding:3px 0"><input type="checkbox" data-ptick="'+j.id+':'+l.id+':'+i+'"'+(x.done?" checked":"")+'><span'+(x.done?' style="text-decoration:line-through;color:#9aa5a7"':"")+'>'+esc(x.t)+'</span></label>'}).join("")+'<div class="row"><button class="btn2" data-act="supStep" data-job="'+j.id+'" data-line="'+l.id+'">Supplier quote</button><button class="btn sm" data-act="log" data-job="'+j.id+'" data-line="'+l.id+'">Agree price and confirm</button></div>'+(left?"":'<div class="muted">All steps ticked. Now agree the price with the client and log the confirmation with proof.</div>')+'</div>'});
+ return h+'</div>';
+}
+function sh(j){if(!j.sheet)j.sheet=[];if(!j.sheetSent)j.sheetSent=[];return j.sheet}
+function onSheet(j,n){return sh(j).filter(function(r){return r.name===n})[0]}
+function ansPill(r){return r.answer==="yes"?'<span class="pill ok">Yes</span>':r.answer==="no"?'<span class="pill no">No</span>':r.answer==="question"?'<span class="pill info">Question</span>':'<span class="pill warn">No answer</span>'}
+function rCatalogue(cl){
+ var j=job(S.ui.catJob)||S.jobs[0],c=cust(j.customerId),cat=S.ui.cat||"All",cats=["All"].concat(CATALOG.reduce(function(a,x){if(a.indexOf(x.cat)<0)a.push(x.cat);return a},[])).concat(["Layouts"]),pr=S.showPrices!==false;
+ var h='';
+ if(cl)h+='<div class="cli"><div class="top"><div><div class="muted">WeSet</div><h1>Options for '+esc(c.company||c.name)+'</h1><div class="muted">Tap what you like. Nothing is ordered until you confirm.</div></div><button class="btn2" data-act="clientOff">Exit client view</button></div>';
+ else h+='<div class="top"><div><h1 class="sec">Catalogue</h1><div class="muted">Everything WeSet offers. Pick items for a job, or show it to the client.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="catJob" style="width:auto">'+S.jobs.map(function(x){return '<option value="'+x.id+'"'+(x.id===j.id?" selected":"")+'>'+esc(x.ref+" "+(cust(x.customerId).company||cust(x.customerId).name))+'</option>'}).join("")+'</select><button class="btn2" data-act="togglePrice">'+(pr?"Hide prices":"Show prices")+'</button><button class="btn" data-act="clientOn">Show client</button></div></div><div class="muted">Adding to <b>'+esc(j.ref)+' '+esc(j.title)+'</b>. Picks go to the Options and order sheet on that job.</div>';
+ h+='<div class="chips">'+cats.map(function(x){return '<span class="chip'+(x===cat?" s":"")+'" data-cat="'+x+'">'+x+'</span>'}).join("")+'</div>';
+ if(cat!=="Layouts"){h+='<div class="tiles">'+CATALOG.filter(function(x){return cat==="All"||x.cat===cat}).map(function(x){var r=onSheet(j,x.name);
+  var btn=cl?(r&&r.answer==="yes"?'<button class="btn2" data-act="catUnpick" data-id="'+x.id+'">\u2713 Picked. Remove</button>'+pickNote(r)+'':'<button class="btn" data-act="catPick" data-id="'+x.id+'">I would like this</button>'):(r?'<span class="pill info">On sheet</span>':'<button class="btn2" data-act="catAdd" data-id="'+x.id+'">+ Add to sheet</button>');
+  return '<div class="tile'+(cl&&r&&r.answer==="yes"?" pk":"")+'"><div class="pic" style="background:'+x.c+'">'+esc(x.name.charAt(0))+'<small>photo goes here</small></div><b>'+esc(x.name)+'</b>'+tileInfo(x,cl,pr)+'<div style="margin-top:8px">'+btn+'</div></div>'}).join("")+'</div>'}
+ if(cat==="All"||cat==="Layouts"){h+='<h3 style="margin-top:18px">Furniture layouts</h3><div class="tiles">'+LAYOUTS.map(function(x){var r=onSheet(j,x.name);return '<div class="tile'+(cl&&r&&r.answer==="yes"?" pk":"")+'">'+lay(x.t)+'<div style="margin-top:6px"><b>'+x.name+'</b><div class="muted">'+x.desc+'</div></div><div style="margin-top:8px">'+(cl?(r&&r.answer==="yes"?'<button class="btn2" data-act="catUnpick" data-id="'+x.id+'">\u2713 Picked. Remove</button>'+pickNote(r)+'':'<button class="btn" data-act="catPick" data-id="'+x.id+'">I like this layout</button>'):(r?'<span class="pill info">On sheet</span>':'<button class="btn2" data-act="catAdd" data-id="'+x.id+'">+ Add layout option</button>'))+'</div></div>'}).join("")+'</div>'}
+ var picks=sh(j).filter(function(r){return r.answer==="yes"&&r.chan==="In person (tablet)"}),tot=0;picks.forEach(function(r){if(r.mode==="fixed")tot+=r.price*r.qty||0});
+ if(cl)h+='<div class="card" style="margin-top:18px"><h3>Your picks</h3>'+(picks.length?picks.map(function(r){return '<div class="sum"><span>'+esc(r.name)+'</span><span>'+(r.mode==="fixed"?(pr&&r.price?gbp(r.price):""):"price after measuring")+'</span></div>'}).join("")+(pr?'<div class="sum"><b>Total of fixed-price items (before VAT)</b><b>'+gbp(tot)+'</b></div>':""):'<div class="muted">Nothing picked yet.</div>')+'</div></div>';
+ else h+='<div class="card" style="margin-top:18px"><b>'+sh(j).length+' items on the sheet for '+esc(j.ref)+'</b> <button class="btn2" data-go="job" data-id="'+j.id+'">Open the job</button></div>';
+ return h;
+}
+function rSuppliers(){
+ var by={};S.jobs.forEach(function(j){j.lines.forEach(function(l){if(l.sup&&l.status!=="declined"){(by[l.sup.name]=by[l.sup.name]||[]).push({j:j,l:l})}});j.sups.forEach(function(x){if(!x.lineId)(by[x.supplier]=by[x.supplier]||[]).push({j:j,q:x})})});
+ var names=Object.keys(by).sort(),h='<div class="top"><div><h1 class="sec">Suppliers</h1><div class="muted">Everything open with each supplier, across all jobs.</div></div></div>';
+ if(!names.length)return h+'<div class="muted">Nothing with suppliers yet.</div>';
+ names.forEach(function(n){var it=by[n],open=it.filter(function(x){return x.l&&x.l.sup.state!=="delivered"}).length;
+  h+='<div class="card" style="margin-bottom:12px"><h3>'+esc(n)+' <span class="pill info">'+open+' open</span></h3><div style="overflow:auto"><table><tr><th>Job</th><th>Item</th><th>Where it stands</th><th>Last update</th><th></th></tr>';
+  it.forEach(function(x){if(x.q){h+='<tr class="un"><td>'+esc(x.j.ref)+'</td><td>'+esc(x.q.item)+' '+gbp(x.q.amount)+'</td><td><span class="pill warn">Quote not in the estimate</span></td><td></td><td><button class="btn2" data-go="job" data-id="'+x.j.id+'">Open job</button></td></tr>';return}
+   var sp=x.l.sup,last=sp.h[sp.h.length-1],days=Math.floor((Date.now()-new Date(last.at).getTime())/864e5),flag="";
+   if(risky(x.l))flag='<span class="pill no">Ordered, client not confirmed</span>';else if((sp.state==="requested"||sp.state==="quoted")&&days>=2)flag='<span class="pill warn">Chase: '+days+' days</span>';
+   h+='<tr class="'+(risky(x.l)?"rk":"")+'"><td>'+esc(x.j.ref)+' '+esc(cust(x.j.customerId).company||"")+'</td><td>'+esc(x.l.name)+'</td><td><span class="pill '+(sp.state==="delivered"?"ok":"info")+'">'+SL[sp.state]+'</span> '+flag+'</td><td class="muted">'+fmt(last.at)+' \u00b7 '+esc(last.by)+'</td><td><button class="btn2" data-go="job" data-id="'+x.j.id+'">Open job</button></td></tr>'});
+  h+='</table></div></div>'});
+ return h;
+}
+function rSheet(j){
+ var rows=sh(j),sent=j.sheetSent[j.sheetSent.length-1];
+ var h='<div class="card"><h3>Options and order sheet</h3><div class="muted" style="margin-bottom:8px">One list for what the client was offered. Replies from any channel are logged against the item.'+(sent?' Last sent '+fmt(sent.at)+' by '+esc(sent.by)+' ('+esc(sent.via)+', '+sent.n+' items).':' Not sent yet.')+'</div><div style="overflow:auto"><table><tr><th>Item</th><th>Price</th><th>Client says</th><th></th></tr>';
+ rows.forEach(function(r){var inEst=r.lineId&&line(j,r.lineId);h+='<tr><td>'+esc(r.name)+(r.note?'<div class="muted">\u201c'+esc(r.note)+'\u201d '+esc(r.chan)+' \u00b7 '+fmt(r.at)+'</div>':"")+'</td><td>'+(r.price?gbp(r.price):"-")+'</td><td>'+ansPill(r)+'</td><td style="white-space:nowrap"><button class="btn2" data-act="reply" data-job="'+j.id+'" data-row="'+r.id+'" data-ans="yes">Yes</button> <button class="btn2" data-act="reply" data-job="'+j.id+'" data-row="'+r.id+'" data-ans="no">No</button> <button class="btn2" data-act="reply" data-job="'+j.id+'" data-row="'+r.id+'" data-ans="question">?</button>'+(r.answer==="yes"&&!inEst&&(r.price||r.mode)?' <button class="btn sm" data-act="sheetEst" data-job="'+j.id+'" data-row="'+r.id+'">Add to estimate</button>':"")+(inEst?' <span class="pill info">In estimate</span>':"")+'</td></tr>'});
+ if(!rows.length)h+='<tr><td colspan="4" class="muted">Empty. Add from the catalogue or below.</td></tr>';
+ h+='</table></div><div class="add"><div class="row"><input id="shName" placeholder="Add an option, e.g. Bench desks"><input id="shPrice" type="number" min="0" step="0.01" placeholder="Price" style="max-width:110px"><button class="btn2" data-act="shAdd" data-job="'+j.id+'">Add</button></div></div><div class="row" style="margin-top:10px"><button class="btn" data-act="sendPrev" data-job="'+j.id+'">Preview and send to client</button><button class="btn2" data-act="openCat" data-job="'+j.id+'">Open catalogue</button><button class="btn2" data-act="openClient" data-job="'+j.id+'">Show client</button></div></div>';
+ return h;
+}
+function rTrack(j){
+ var h='<div class="card"><h3>Supplier tracking</h3><div class="muted" style="margin-bottom:6px">Requested, quote received, accepted, ordered, delivered. Each step needs a date, who did it and proof.</div><table><tr><th>Item</th><th>Supplier and state</th><th></th></tr>';
+ j.lines.filter(function(l){return l.status!=="declined"}).forEach(function(l){var sp=l.sup;
+  h+='<tr><td>'+esc(l.name)+'</td><td>'+(sp?'<b>'+esc(sp.name)+'</b> <span class="pill '+(sp.state==="delivered"?"ok":risky(l)?"no":"info")+'">'+SL[sp.state]+'</span><div class="muted">'+sp.h.map(function(x){return SL[x.state]+" "+fmt(x.at)+" ("+esc(x.by)+")"+(x.proof?": "+esc(x.proof):"")}).join("<br>")+'</div>':'<span class="muted">Not with a supplier</span>')+'</td><td>'+((!sp||sp.state!=="delivered")?'<button class="btn2" data-act="supStep" data-job="'+j.id+'" data-line="'+l.id+'">'+(sp?"Next step":"Request quote")+'</button>':"")+'</td></tr>'});
+ return h+'</table></div>';
+}
+function supForm(jid,lid){
+ var j=job(jid),l=line(j,lid),sp=l.sup,idx=sp?STATES.indexOf(sp.state):-1,names=[];
+ S.jobs.forEach(function(x){x.lines.forEach(function(y){if(y.sup&&names.indexOf(y.sup.name)<0)names.push(y.sup.name)})});
+ M={jid:jid,lid:lid};
+ openM('<div class="muted">'+esc(j.ref)+'</div><h3 style="font-size:18px">Supplier step: '+esc(l.name)+'</h3>'+(sp?'<div class="muted">With '+esc(sp.name)+'. Now: '+SL[sp.state]+'</div>':'<label>Supplier *</label><input id="spName" list="spList" placeholder="Supplier name"><datalist id="spList">'+names.map(function(n){return '<option>'+esc(n)+'</option>'}).join("")+'</datalist>')+'<label>New state *</label><select id="spState">'+STATES.slice(idx+1).map(function(x){return '<option value="'+x+'">'+SL[x]+'</option>'}).join("")+'</select><div id="spPriceBox"><label>Supplier quote (\u00a3) *</label><input id="spPrice" type="number" min="0" step="0.01"></div><div id="spProofBox"><label>Proof (required) *</label><select id="spPT"><option>Quote email</option><option>Screenshot</option><option>Order confirmation</option><option>Delivery note</option><option>Voice note</option><option>Message</option></select><input id="spProof" placeholder="File name or pasted text" style="margin-top:6px"></div><div id="spRisk"><div class="alert"><b>STOP.</b> The client has not confirmed this item with proof and an agreed price. If you order and they say no, we pay for it.</div><label style="font-weight:400;display:flex;gap:8px"><input type="checkbox" id="spOver">I know the risk and I am ordering anyway</label><input id="spWhy" placeholder="Why? *"></div><label>Note</label><input id="spNote"><div class="row" style="margin-top:14px"><button class="btn2" data-act="close">Cancel</button><button class="btn" data-act="saveSup">Save step</button></div><div class="err" id="mErr"></div>');
+ drawSup();
+}
+function drawSup(){var st=$("#spState").value,l=line(job(M.jid),M.lid);$("#spPriceBox").style.display=st==="quoted"?"block":"none";$("#spProofBox").style.display=st==="requested"?"none":"block";$("#spRisk").style.display=(st==="ordered"&&l.status!=="confirmed")?"block":"none"}
+function replyForm(jid,rid,ans){
+ var j=job(jid),r=sh(j).filter(function(x){return x.id===rid})[0];M={jid:jid,rid:rid,ans:ans,chan:"WhatsApp",reply:1};
+ openM('<div class="muted">'+esc(j.ref)+'</div><h3 style="font-size:18px">Client reply: '+({yes:"Yes",no:"No",question:"Question"})[ans]+'</h3><div><b>'+esc(r.name)+'</b></div><label>Which channel did the reply come on?</label><div class="ch" id="lmCh"></div><label>What the client said (paste it or write it) *</label><textarea id="rpText" rows="3"></textarea><div class="muted">This does not confirm the item. To confirm, log a confirmation with proof.</div><div class="row" style="margin-top:14px"><button class="btn2" data-act="close">Cancel</button><button class="btn" data-act="saveReply">Save reply</button></div><div class="err" id="mErr"></div>');
+ drawChan();
+}
+function drawChan(){$("#lmCh").innerHTML=chanL.map(function(c){return '<div class="c'+(c===M.chan?" s":"")+'" data-ch="'+c+'">'+c+'</div>'}).join("")}
+function sendPrev(jid){M={jid:jid,via:"Email"};openM('<h3 style="font-size:18px">Preview: options sheet to client</h3><div class="ch" id="vwChips"></div><div id="sendBody"></div>');drawSend()}
+function drawSend(){
+ var j=job(M.jid),c=cust(j.customerId),rows=sh(j).filter(function(r){return r.answer==="pending"});
+ $("#vwChips").innerHTML=["Email","WhatsApp"].map(function(x){return '<div class="c'+(x===M.via?" s":"")+'" data-via="'+x+'">'+x+'</div>'}).join("");
+ var t="Hi "+c.name.split(" ")[0]+",\n\nHere are the options for "+j.title+". For each one, reply YES, NO or your question. Any channel is fine, we log it in one place.\n\n";
+ rows.forEach(function(r,i){t+=(i+1)+". "+r.name+(r.price?"  "+gbp(r.price):"")+"\n"});
+ t+="\nNothing is ordered until you confirm each item and its price.\n"+(M.via==="Email"?"\nKind regards,\nWeSet":"");
+ $("#sendBody").innerHTML='<pre class="msg">'+esc(t)+'</pre><div class="alert y">Idea, not built in this demo: the client gets a private link (like weset.example/o/AB12) that shows this sheet with pictures. They tap Yes, No or Question on each item and it lands here by itself.</div><div class="row" style="margin-top:12px"><button class="btn2" data-act="close">Close</button><button class="btn" data-act="markSent">Mark as sent (demo only, nothing is sent)</button></div>'+(rows.length?"":'<div class="err">Nothing is waiting for an answer.</div>');
+}
+/* modals */
+function openM(h,wide){$("#sheet").className="sheet"+(wide?" wide":"");$("#sheet").innerHTML=h;$("#modal").classList.add("on")}
+function closeM(){$("#modal").classList.remove("on")}
+var M={};
+function newCustForm(){
+ M={};openM('<h3 style="font-size:18px">New customer (call coming in)</h3><label>Name *</label><input id="nName"><label>Company</label><input id="nCo"><div class="row"><div><label>Phone *</label><input id="nPh"></div><div><label>Email</label><input id="nEm"></div></div><label>Address</label><input id="nAd"><label>How did they find us?</label><select id="nSrc"><option>Google</option><option>Referral</option><option>Instagram</option><option>Walk-in</option><option>Returning client</option><option>Other</option></select><label>What did they ask on the call?</label><textarea id="nCall" rows="3"></textarea><div class="row" style="margin-top:14px"><button class="btn2" data-act="close">Cancel</button><button class="btn" data-act="saveCust">Save customer</button></div><div class="err" id="mErr"></div>');
+}
+function visitForm(cid){
+ var c=cust(cid),has=jobOf(cid).length>0;M={cid:cid};
+ openM('<div class="muted">'+esc(c.company||c.name)+'</div><h3 style="font-size:18px">Book a site visit</h3>'+(has?"":'<label>Project name *</label><input id="vProj" value="Office setup">')+'<div class="row"><div><label>Date *</label><input id="vDate" type="date" value="'+dstr(1)+'"></div><div><label>Time *</label><input id="vTime" type="time" value="10:00"></div></div><label>Who is going? *</label>'+S.team.map(function(p){return '<label style="font-weight:400;display:flex;gap:8px;margin:4px 0"><input type="checkbox" class="vWho" value="'+p+'">'+p+'</label>'}).join("")+'<label>Access info</label><input id="vAcc" placeholder="Parking, who to ask for, lift, key"><label>Bring</label><textarea id="vBring" rows="2">'+esc(BRING)+'</textarea><label>Notes for the team</label><textarea id="vNotes" rows="2"></textarea><div class="row" style="margin-top:14px"><button class="btn2" data-act="close">Cancel</button><button class="btn" data-act="saveVisit">Book visit</button></div><div class="err" id="mErr"></div>');
+}
+var chanL=["WhatsApp","Email","Phone call","In person"],evL=["Screenshot or file","Voice note","Written message","Email"];
+function defMode(l){return (l&&l.itemOk&&!l.priceOk)?"price":"both"}
+function logForm(jid,pre){
+ var j=job(jid),w=j.lines.filter(isOpen);
+ if(!w.length){toast("Nothing waiting to confirm");return}
+ var f=(pre&&line(j,pre))||w[0];
+ M={jid:jid,chan:"WhatsApp",ev:"Screenshot or file"};
+ openM('<div class="muted">Job '+esc(j.ref)+'</div><h3 style="font-size:18px">Log a confirmation</h3><label>How did it come in?</label><div class="ch" id="lmCh"></div><label>Which item?</label><select id="lmItem">'+w.map(function(l){return '<option value="'+l.id+'"'+(f.id===l.id?" selected":"")+'>'+esc(l.name)+" \u00b7 "+(l.price==null?"no price":gbp(lt(l)))+'</option>'}).join("")+'</select><label>What exactly did the client confirm? *</label><select id="lmMode"><option value="both">The item AND the price</option><option value="item">The item only (price not agreed yet)</option><option value="price">The price only (item already confirmed)</option></select><div class="muted" id="lmHint"></div><div id="lmPriceBox"><label>Price the client agreed (\u00a3) *</label><input id="lmPrice" type="number" step="0.01" min="0"></div><label>What was agreed *</label><textarea id="lmNote" rows="2" placeholder="e.g. Sara said yes, add the fridge for 280"></textarea><label>Proof (required) *</label><div class="ch" id="lmEv"></div><div id="lmFileBox"><label>Choose the file</label><input type="file" id="lmFile"></div><div id="lmTextBox"><label>Paste the message or email text</label><textarea id="lmText" rows="3"></textarea></div><div class="muted" style="margin-top:6px">A confirmation cannot be saved without proof. Only item AND price both agreed counts as Confirmed and can go on the invoice.</div><label>When</label><input id="lmWhen" disabled value="'+fmt(now())+' (set automatically)"><div class="row" style="margin-top:14px"><button class="btn2" data-act="close">Cancel</button><button class="btn" data-act="saveLog">Save confirmation</button></div><div class="err" id="mErr"></div>');
+ $("#lmMode").value=defMode(f);setPrice();drawLog();
+}
+function setPrice(){var j=job(M.jid),l=line(j,$("#lmItem").value);$("#lmPrice").value=(l&&l.price!=null)?l.price:""}
+function drawLog(){
+ $("#lmCh").innerHTML=chanL.map(function(c){return '<div class="c'+(c===M.chan?" s":"")+'" data-ch="'+c+'">'+c+'</div>'}).join("");
+ $("#lmEv").innerHTML=evL.map(function(c){return '<div class="c'+(c===M.ev?" s":"")+'" data-ev="'+c+'">'+c+'</div>'}).join("");
+ var file=(M.ev==="Screenshot or file"||M.ev==="Voice note"),m=$("#lmMode").value;
+ $("#lmFileBox").style.display=file?"block":"none";$("#lmTextBox").style.display=file?"none":"block";
+ $("#lmPriceBox").style.display=m==="item"?"none":"block";
+ $("#lmHint").textContent=m==="item"?"Saved as item confirmed. The price is still open and it stays off the invoice.":m==="price"?"Use this when the item was confirmed earlier.":"Records the item and the price together, with the same proof.";
+}
+function bookForm(jid){
+ M={jid:jid};
+ openM('<div class="muted">Job '+esc(job(jid).ref)+'</div><h3 style="font-size:18px">Add a booking</h3><label>What is it? *</label><select id="bType">'+BTYPES.map(function(t){return '<option>'+t+'</option>'}).join("")+'</select><div class="row"><div><label>Date *</label><input id="bDate" type="date" value="'+dstr(2)+'"></div><div><label>Time *</label><input id="bTime" type="time" value="09:00"></div></div><label>Who is going / doing it? *</label>'+PEOPLE.map(function(p){return '<label style="font-weight:400;display:flex;gap:8px;margin:4px 0"><input type="checkbox" class="bWho" value="'+p+'">'+p+'</label>'}).join("")+'<label>Notes</label><textarea id="bNotes" rows="2" placeholder="e.g. client booked a clean after the install"></textarea><div class="row" style="margin-top:14px"><button class="btn2" data-act="close">Cancel</button><button class="btn" data-act="saveBook">Save booking</button></div><div class="err" id="mErr"></div>');
+}
+function orderForm(jid,lid){
+ var j=job(jid),l=line(j,lid);M={jid:jid,lid:lid};
+ var ok=l.status==="confirmed";
+ openM('<div class="muted">Job '+esc(j.ref)+'</div><h3 style="font-size:18px">Ordered or started: '+esc(l.name)+'</h3>'+(ok?'<div class="alert" style="background:#e1f3e8;border-color:#a9d7b9;color:#17703d">Confirmed with proof and price '+gbp(lt(l))+'. OK to go ahead.</div>':'<div class="alert"><b>STOP.</b> This item is NOT confirmed with proof and an agreed price. If you order or start now and the client says no, we pay for it. Get the confirmation first.</div>')+'<label>What happened?</label><select id="orType"><option>Ordered</option><option>Work started</option></select>'+(ok?"":'<label style="font-weight:400;display:flex;gap:8px;margin:12px 0 4px"><input type="checkbox" id="orOver">I know the risk and I am doing this anyway</label><label>Why? *</label><input id="orWhy" placeholder="e.g. supplier price rises tomorrow"><div class="row" style="margin-top:10px"><button class="btn" data-act="log" data-job="'+jid+'" data-line="'+lid+'">Get the confirmation first</button></div>')+'<div class="row" style="margin-top:14px"><button class="btn2" data-act="close">Cancel</button><button class="btn'+(ok?"":" no")+'" style="'+(ok?"":"background:#a02323;color:#fff")+'" data-act="saveOrder">'+(ok?"Save":"Order anyway (red flag)")+'</button></div><div class="err" id="mErr"></div>');
+}
+document.addEventListener("click",function(e){
+ var t=e.target.closest("[data-go],[data-act],[data-nav],[data-ch],[data-ev],[data-via],[data-cat]");if(!t)return;
+ var d=t.dataset;
+ if(d.nav)return go(d.nav);
+ if(d.go)return go(d.go,d.id);
+ if(d.ch){M.chan=d.ch;return M.reply?drawChan():drawLog()}
+ if(d.via){M.via=d.via;return drawSend()}
+ if(d.cat){S.ui.cat=d.cat;save();return render()}
+ if(d.ev){M.ev=d.ev;return drawLog()}
+ var a=d.act,j=d.job?job(d.job):null;
+ if(a==="close")closeM();
+ else if(a==="newCust")newCustForm();
+ else if(a==="saveCust"){
+  var n=$("#nName").value.trim(),p=$("#nPh").value.trim();
+  if(!n||!p){$("#mErr").textContent="Name and phone are needed.";return}
+  var c={id:id("cu"),name:n,company:$("#nCo").value.trim(),phone:p,email:$("#nEm").value.trim(),address:$("#nAd").value.trim(),source:$("#nSrc").value,callNotes:$("#nCall").value.trim(),at:now()};
+  S.customers.push(c);closeM();toast("Customer saved. Next: book a site visit.");go("customer",c.id);
+ }
+ else if(a==="newVisit")visitForm(d.id);
+ else if(a==="saveVisit"){
+  var cid=M.cid,date=$("#vDate").value,time=$("#vTime").value,who=[].slice.call(document.querySelectorAll(".vWho")).filter(function(x){return x.checked}).map(function(x){return x.value});
+  if(!date||!time){$("#mErr").textContent="Pick a date and time.";return}
+  if(!who.length){$("#mErr").textContent="Choose who is going.";return}
+  var clash=S.visits.filter(function(v){return v.status==="planned"&&v.date===date&&v.time===time&&v.who.some(function(p){return who.indexOf(p)>=0})})[0];
+  if(clash){$("#mErr").textContent="Clash: "+clash.who.filter(function(p){return who.indexOf(p)>=0}).join(", ")+" already has a visit at that time.";return}
+  var jb=jobOf(cid)[0];
+  if(!jb){var cc=cust(cid),nm=$("#vProj").value.trim()||"New project";jb={id:id("j"),ref:"J-00"+(40+S.jobs.length+1),customerId:cid,title:nm,invoiced:null,lines:[],events:[{id:id("e"),kind:"call",text:"First call from "+cc.name+(cc.callNotes?". "+cc.callNotes:""),at:cc.at}],confs:[],sups:[]};S.jobs.push(jb)}
+  var br=$("#vBring").value;
+  var v={id:id("v"),type:"Site visit",customerId:cid,jobId:jb.id,date:date,time:time,who:who,access:$("#vAcc").value.trim(),bring:br,notes:$("#vNotes").value.trim(),status:"planned",doneNote:"",todo:mkTodo(br)};
+  if(M.enq){var en=enq(M.enq);if(en){en.customerId=cid;en.stage="booked"}}S.visits.push(v);addEv(jb,"visit","Site visit booked for "+fdate(date)+" "+time+" ("+who.join(", ")+").");
+  closeM();toast("Visit booked. It shows on Site visits.");go("visit",v.id);
+ }
+
+ else if(a==="addRoom"){var vr=visit(d.id);readRep(vr).rooms.push({name:"",size:"",note:""});save();render()}
+ else if(a==="addPhoto"){var vp=visit(d.id),rp=readRep(vp),pl=$("#rpPhoto").value.trim();if(pl){rp.photos.push(pl)}save();render()}
+ else if(a==="saveRep"){var vs1=visit(d.id);readRep(vs1);save();render();toast("Report saved")}
+ else if(a==="finishRep"){var vf=visit(d.id),rf=readRep(vf);if(!rf.happened.trim()){toast("Write what happened on site first");return}
+  vf.status="done";vf.doneNote=rf.happened.trim();var jf=job(vf.jobId);
+  addEv(jf,"visit","Site visit done by "+vf.who.join(" and ")+": "+vf.doneNote+" ("+rf.cap.filter(function(c){return c.done}).length+" of "+rf.cap.length+" captured, "+rf.rooms.length+" rooms, "+rf.photos.length+" photos.)"+(rf.cfg?" Configurator summary attached.":"")+(rf.follow.trim()?" Follow-ups: "+rf.follow.trim():""));
+  S.enq.forEach(function(en){if(en.customerId===vf.customerId&&en.stage==="booked")en.stage="done"});save();render();toast("Visit marked done. Report is on the job timeline")}
+
+ else if(a==="resched"){var vz=visit(d.id);M={vid:vz.id};openM('<h3 style="font-size:18px">Change booking</h3><div class="row"><div><label>Date</label><input id="vDate" type="date" value="'+vz.date+'"></div><div><label>Time</label><input id="vTime" type="time" value="'+vz.time+'"></div></div><label>Who is going?</label>'+S.team.map(function(p){return '<label style="font-weight:400;display:flex;gap:8px;margin:4px 0"><input type="checkbox" class="vWho" value="'+p+'"'+(vz.who.indexOf(p)>=0?" checked":"")+'>'+p+'</label>'}).join("")+'<label>Access info</label><input id="vAcc" value="'+esc(vz.access)+'"><div class="row" style="margin-top:14px"><button class="btn2" data-act="close">Cancel</button><button class="btn" data-act="saveResched">Save</button></div><div class="err" id="mErr"></div>')}
+ else if(a==="saveResched"){var vy=visit(M.vid),nd=$("#vDate").value,nt=$("#vTime").value,nw=[].slice.call(document.querySelectorAll(".vWho")).filter(function(x){return x.checked}).map(function(x){return x.value});
+  if(!nd||!nt||!nw.length){$("#mErr").textContent="Pick a date, time and who is going.";return}
+  vy.date=nd;vy.time=nt;vy.who=nw;vy.access=$("#vAcc").value.trim();addEv(job(vy.jobId),"visit","Site visit changed to "+fdate(nd)+" "+nt+" ("+nw.join(", ")+").");closeM();save();render();toast("Booking changed")}
+
+ else if(a==="newEnq"){openM('<h3 style="font-size:18px">New enquiry (call)</h3><label>Name *</label><input id="qName"><div class="row"><div><label>Company</label><input id="qCo"></div><div><label>Phone *</label><input id="qPh"></div></div><div class="row"><div><label>Email</label><input id="qEm"></div><div><label>How they found us</label><select id="qSrc"><option>Google</option><option>Referral</option><option>Passing by</option><option>Social media</option><option>Other</option></select></div></div><label>Address</label><input id="qAd"><label>What they want</label><textarea id="qWant" rows="2"></textarea><label>Budget if said</label><input id="qBud"><div class="row" style="margin-top:14px"><button class="btn2" data-act="close">Cancel</button><button class="btn" data-act="saveEnq">Save enquiry</button></div><div class="err" id="mErr"></div>')}
+ else if(a==="saveEnq"){var qn=$("#qName").value.trim(),qp=$("#qPh").value.trim();if(!qn||!qp){$("#mErr").textContent="Name and phone are needed.";return}
+  S.enq.push({id:id("q"),name:qn,company:$("#qCo").value.trim(),phone:qp,email:$("#qEm").value.trim(),address:$("#qAd").value.trim(),source:$("#qSrc").value,want:$("#qWant").value.trim(),budget:$("#qBud").value.trim(),at:now(),stage:"new",fee:null,customerId:null});closeM();go("enquiries");toast("Enquiry saved. Next: agree and take the visit fee.")}
+ else if(a==="enqFee"){var e1=enq(d.id),am=parseFloat($("#fee-"+d.id).value);if(!(am>=0)){toast("Enter the fee amount");return}e1.fee={amt:am,credit:$("#cr-"+d.id).checked,at:now()};e1.stage="fee";save();render();toast("Fee marked paid. You can book the visit now.")}
+ else if(a==="enqBook"){var e2=enq(d.id),c2=e2.customerId?cust(e2.customerId):null;if(!c2){c2={id:id("cu"),name:e2.name,company:e2.company,phone:e2.phone,email:e2.email,address:e2.address,source:e2.source,callNotes:e2.want+(e2.budget?". Budget: "+e2.budget:""),at:e2.at};S.customers.push(c2);e2.customerId=c2.id}save();visitForm(c2.id);M.enq=e2.id}
+ else if(a==="enqQuote"){var e3=enq(d.id);e3.stage="quote";var j3=e3.customerId?jobOf(e3.customerId)[0]:null;if(j3)addEv(j3,"option","Quote or options sent to the client.");save();render();toast("Marked quote or options sent")}
+ else if(a==="enqConfirm"){var e4=enq(d.id);e4.stage="confirmed";var j4=e4.customerId?jobOf(e4.customerId)[0]:null;if(j4)addEv(j4,"note","Client confirmed. This enquiry is now a job.");save();render();toast("Client confirmed. It is now a job."+(j4?" Open it from here.":""))}
+ else if(a==="enqLost"){M={enq:d.id};openM('<h3 style="font-size:18px">Mark enquiry lost</h3><label>Reason *</label><select id="lsR">'+LOST.map(function(x){return '<option>'+x+'</option>'}).join("")+'</select><div class="row" style="margin-top:14px"><button class="btn2" data-act="close">Cancel</button><button class="btn" data-act="saveLost">Mark lost</button></div>')}
+ else if(a==="saveLost"){var e5=enq(M.enq);e5.stage="lost";e5.lost=$("#lsR").value;closeM();save();render();toast("Marked lost: "+e5.lost)}
+ else if(a==="doneVisit"){
+  var vv=visit(d.id);M={vid:vv.id};if((vv.type||"Site visit")==="Site visit"){var el=$("#rpHap");if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.focus()}return}
+  openM('<h3 style="font-size:18px">Visit done</h3><label>What did you find? *</label><textarea id="dnNote" rows="4" placeholder="Rooms, measurements, what the client wants, anything unexpected"></textarea><div class="row" style="margin-top:14px"><button class="btn2" data-act="close">Cancel</button><button class="btn" data-act="saveDone">Save</button></div><div class="err" id="mErr"></div>');
+ }
+ else if(a==="saveDone"){
+  var n2=$("#dnNote").value.trim();if(!n2){$("#mErr").textContent="Write what you found.";return}
+  var v2=visit(M.vid);v2.status="done";v2.doneNote=n2;var j2=job(v2.jobId);addEv(j2,"visit",(v2.type||"Site visit")+" done by "+v2.who.join(" and ")+": "+n2);
+  closeM();save();render();toast("Visit marked done and added to the job timeline");
+ }
+ else if(a==="log"){closeM();logForm(d.job,d.line)}
+ else if(a==="clientOn"||a==="openClient"){if(d.job)S.ui.catJob=d.job;S.client=true;save();render();window.scrollTo(0,0)}
+ else if(a==="clientOff"){S.client=false;save();render()}
+ else if(a==="togglePrice"){S.showPrices=S.showPrices===false;save();render()}
+ else if(a==="openCat"){S.ui.catJob=d.job;go("catalogue")}
+ else if(a==="catAdd"||a==="catPick"){var cj=job(S.ui.catJob)||S.jobs[0],it=CATALOG.filter(function(x){return x.id===d.id})[0]||LAYOUTS.filter(function(x){return x.id===d.id})[0];doPick(cj,it,a==="catPick")}
+ else if(a==="catUnpick"){var cj2=job(S.ui.catJob)||S.jobs[0],it2=CATALOG.filter(function(x){return x.id===d.id})[0]||LAYOUTS.filter(function(x){return x.id===d.id})[0],r2=onSheet(cj2,it2.name);if(r2){var ol2=r2.lineId&&line(cj2,r2.lineId);if(ol2){ol2.status="declined";addEv(cj2,"note","Client removed "+ol2.name+" on the tablet.",ol2.id,"Client")}r2.answer="pending";r2.chan="";r2.note="";r2.lineId=null}save();render()}
+ else if(a==="reply")replyForm(d.job,d.row,d.ans)
+ else if(a==="saveReply"){var tx2=$("#rpText").value.trim();if(tx2.length<3){$("#mErr").textContent="Write or paste what the client said.";return}var rj=job(M.jid),rr=sh(rj).filter(function(x){return x.id===M.rid})[0];rr.answer=M.ans;rr.chan=M.chan;rr.at=now();rr.note=tx2;rr.by=S.me;addEv(rj,M.ans==="question"?"request":"answer","Client said "+({yes:"yes",no:"no",question:"a question"})[M.ans]+" to "+rr.name+" ("+M.chan+"): \u201c"+tx2+"\u201d",null,"Client");closeM();save();render();toast("Reply logged against the item")}
+ else if(a==="sheetEst"){var sj=job(d.job),sr=sh(sj).filter(function(x){return x.id===d.row})[0];var fx=(sr.mode||"fixed")==="fixed",nl3={id:id("l"),name:sr.name,qty:1,price:fx?sr.price:null,cost:sr.cost||null,status:"waiting",extra:true,itemOk:false,priceOk:false};if(!fx){var PP=PROC[sr.mode]||PROC.measure;nl3.proc={need:PP[0],todos:PP[1].map(function(t){return {t:t,done:false}})}}sj.lines.push(nl3);sr.lineId=nl3.id;addEv(sj,"extra","Added to estimate from the options sheet: "+sr.name+" "+gbp(sr.price)+". Client said yes, still needs confirmation with proof.",nl3.id,"Client");save();render();toast("Added to estimate. Confirm it with proof.")}
+ else if(a==="shAdd"){var sj2=job(d.job),sn=$("#shName").value.trim();if(!sn){toast("Name the option");return}var sp2=parseFloat($("#shPrice").value)||0;sh(sj2).push({id:id("r"),name:sn,price:sp2,qty:1,answer:"pending",chan:"",at:now(),by:S.me,note:"",lineId:null});addEv(sj2,"option","Added to options sheet: "+sn+(sp2?" "+gbp(sp2):"")+".");save();render()}
+ else if(a==="sendPrev")sendPrev(d.job)
+ else if(a==="markSent"){var mj=job(M.jid),pn=sh(mj).filter(function(r){return r.answer==="pending"}).length;if(!pn){return}mj.sheetSent.push({at:now(),by:S.me,via:M.via,n:pn});addEv(mj,"option","Options sheet sent to the client by "+M.via+" ("+pn+" items waiting for an answer). Demo only.");closeM();save();render();toast("Marked as sent (demo)")}
+ else if(a==="supStep")supForm(d.job,d.line)
+ else if(a==="saveSup"){var uj=job(M.jid),ul=line(uj,M.lid),us=$("#spState").value,un=ul.sup?ul.sup.name:$("#spName").value.trim();
+  if(!un){$("#mErr").textContent="Enter the supplier.";return}
+  if(us!=="requested"&&$("#spProof").value.trim().length<4){$("#mErr").textContent="Proof needed: file name or pasted text.";return}
+  var qa=parseFloat($("#spPrice").value);if(us==="quoted"&&!(qa>=0)){$("#mErr").textContent="Enter the supplier quote.";return}
+  var rk=(us==="ordered"&&ul.status!=="confirmed");if(rk){if(!$("#spOver").checked){$("#mErr").textContent="Tick the box to order without client confirmation, or get the confirmation first.";return}if($("#spWhy").value.trim().length<5){$("#mErr").textContent="Write why.";return}}
+  if(!ul.sup)ul.sup={name:un,state:"",h:[]};ul.sup.state=us;ul.sup.h.push({state:us,at:now(),by:S.me,proof:us==="requested"?"":$("#spPT").value+": "+$("#spProof").value.trim(),note:$("#spNote").value.trim()});
+  if(us==="quoted"){var eq=uj.sups.filter(function(x){return x.lineId===ul.id})[0];if(eq)eq.amount=qa;else uj.sups.push({id:id("s"),supplier:un,item:ul.name,amount:qa,lineId:ul.id})}
+  if(us==="ordered"){ul.ordered="Ordered";ul.orderedBy=S.me;ul.orderedAt=now()}
+  addEv(uj,rk?"risk":"supplier",(rk?"RISK: ":"")+un+", "+ul.name+": "+SL[us]+(us==="quoted"?" "+gbp(qa):"")+(rk?" WITHOUT client confirmation. Reason: "+$("#spWhy").value.trim():"")+".",ul.id);closeM();save();render();toast(rk?"Saved with a red flag":"Supplier step saved")}
+ else if(a==="seen"){S.seen[S.me]=now();save();render();toast("Marked as seen for "+S.me)}
+ else if(a==="newBook")bookForm(d.job)
+ else if(a==="order")orderForm(d.job,d.line)
+ else if(a==="saveBook"){var bj=job(M.jid),bt=$("#bType").value,bd=$("#bDate").value,btm=$("#bTime").value,bw=[].slice.call(document.querySelectorAll(".bWho")).filter(function(x){return x.checked}).map(function(x){return x.value});if(!bd||!btm){$("#mErr").textContent="Pick a date and time.";return}if(!bw.length){$("#mErr").textContent="Choose who.";return}var cl2=S.visits.filter(function(v){return v.status==="planned"&&v.date===bd&&v.time===btm&&v.who.some(function(p){return bw.indexOf(p)>=0})})[0];if(cl2){$("#mErr").textContent="Clash: "+cl2.who.filter(function(p){return bw.indexOf(p)>=0}).join(", ")+" already has something at that time.";return}var nv={id:id("v"),type:bt,customerId:bj.customerId,jobId:bj.id,date:bd,time:btm,who:bw,access:"",bring:"",notes:$("#bNotes").value.trim(),status:"planned",doneNote:"",todo:bt==="Site visit"?mkTodo(BRING):[]};S.visits.push(nv);addEv(bj,"visit",bt+" booked for "+fdate(bd)+" "+btm+" ("+bw.join(", ")+")."+(nv.notes?" "+nv.notes:""));closeM();save();render();toast("Booking saved. It shows on the Calendar.")}
+ else if(a==="bookSt"){var bv=visit(d.id);bv.status=d.st;addEv(job(bv.jobId),"visit",(bv.type||"Site visit")+" on "+fdate(bv.date)+" "+(d.st==="done"?"marked done":"cancelled")+".");save();render()}
+ else if(a==="saveOrder"){var oj=job(M.jid),ol=line(oj,M.lid),ot=$("#orType").value,okc=ol.status==="confirmed";if(!okc){if(!$("#orOver").checked){$("#mErr").textContent="Tick the box to go ahead without confirmation, or get the confirmation first.";return}if($("#orWhy").value.trim().length<5){$("#mErr").textContent="Write why.";return}}ol.ordered=ot;ol.orderedBy=S.me;ol.orderedAt=now();addEv(oj,okc?"supplier":"risk",(okc?"":"RISK: ")+ot+": "+ol.name+" by "+S.me+(okc?". Confirmed with proof.":" WITHOUT client confirmation. Reason: "+$("#orWhy").value.trim()),ol.id);closeM();save();render();toast(okc?"Saved":"Saved with a red flag on the job")}
+ else if(a==="saveLog"){
+  var jb2=job(M.jid),l=line(jb2,$("#lmItem").value),note=$("#lmNote").value.trim(),mode=$("#lmMode").value;
+  if(!l)return;
+  if(!note){$("#mErr").textContent="Write what was agreed.";return}
+  var np=null;
+  if(mode!=="item"){var pv=$("#lmPrice").value;if(pv===""||!(parseFloat(pv)>=0)){$("#mErr").textContent="Enter the price the client agreed.";return}np=parseFloat(pv)}
+  if(mode==="price"&&!l.itemOk&&false){return}
+  var isFile=(M.ev==="Screenshot or file"||M.ev==="Voice note"),fl=isFile?$("#lmFile").files[0]:null,tx=isFile?"":$("#lmText").value.trim();
+  if(isFile&&!fl){$("#mErr").textContent="Proof needed: choose the "+(M.ev==="Voice note"?"voice note":"screenshot or file")+".";return}
+  if(!isFile&&tx.length<8){$("#mErr").textContent="Proof needed: paste the message or email text.";return}
+  var oldp=l.price,msg;
+  if(mode!=="item"){l.price=np;l.priceOk=true}
+  if(mode!=="price")l.itemOk=true;
+  recalc(l);if(l.status==="confirmed")delete l.proc;
+  var cid2=id("c");jb2.confs.push({id:cid2,lineId:l.id,mode:mode,price:np,channel:M.chan,note:note,evType:M.ev,evText:tx,file:fl?fl.name:"",at:now()});
+  if(mode==="both")msg="Confirmed item and price: "+l.name+" "+gbp(np)+" ("+M.chan+"). Proof: "+M.ev+". "+note;
+  else if(mode==="item")msg="Item only confirmed: "+l.name+" ("+M.chan+"). Price NOT agreed. Proof: "+M.ev+". "+note;
+  else msg="Price agreed: "+l.name+" "+gbp(np)+" ("+M.chan+"). Proof: "+M.ev+". "+note;
+  if(mode!=="item"&&oldp!=null&&oldp!==np)msg+=" (Price changed from "+gbp(oldp)+".)";
+  addEv(jb2,"confirm",msg,l.id,"Client");
+  closeM();save();render();toast(l.status==="confirmed"?"Confirmed: item and price. It can go on the invoice.":"Saved. Still not fully confirmed, so it stays off the invoice.");
+ }
+ else if(a==="dec"){var ld=line(j,d.line);ld.status="declined";addEv(j,"note","Client declined: "+ld.name,ld.id);save();render();toast("Marked declined")}
+ else if(a==="reopen"){recalc(line(j,d.line));save();render()}
+ else if(a==="supEst"){var s=j.sups.filter(function(x){return x.id===d.sup})[0];var nl={id:id("l"),name:s.item+" ("+s.supplier+")",qty:1,price:s.amount,status:"waiting",extra:true,supId:s.id};j.lines.push(nl);s.lineId=nl.id;addEv(j,"extra","Added to estimate from supplier quote: "+nl.name+" "+gbp(nl.price),nl.id);save();render();toast("Added to estimate, waiting for client")}
+ else if(a==="evAdd"){var tt=$("#evText").value.trim();if(!tt){toast("Type what happened");return}addEv(j,$("#evKind").value,tt,null,$("#evFrom").value);save();render()}
+ else if(a==="xAdd"){var nn=$("#xName").value.trim();if(!nn){toast("Name the item");return}var pr=$("#xPrice").value,q=parseInt($("#xQty").value,10)||1;var nl2={id:id("l"),name:nn,qty:q,price:pr===""?null:parseFloat(pr),status:"waiting",extra:true};j.lines.push(nl2);addEv(j,"extra","Added: "+nn+(nl2.price==null?" (no price yet)":" "+gbp(lt(nl2))+" (price not agreed yet)"),nl2.id,$("#xFrom").value);save();render();toast("Added, waiting for client proof")}
+ else if(a==="sAdd"){var sn=$("#sName").value.trim(),si=$("#sItem").value.trim(),sa=parseFloat($("#sAmt").value);if(!sn||!si||!(sa>=0)){toast("Fill supplier, item and quote");return}j.sups.push({id:id("s"),supplier:sn,item:si,amount:sa,lineId:null});addEv(j,"supplier",sn+" quoted "+si+" at "+gbp(sa)+".");save();render();toast("Supplier quote saved")}
+ else if(a==="inv"){
+  var cl=j.lines.filter(function(l){return l.status==="confirmed"}),ex=j.lines.filter(function(l){return l.status!=="confirmed"}),sub=0;cl.forEach(function(l){sub+=lt(l)});var vat=sub*0.2,c3=cust(j.customerId);M={jid:j.id};
+  var no="INV-"+j.ref.replace("J-","");
+  var h='<h3 style="font-size:18px">Invoice preview</h3><div class="inv"><div style="display:flex;justify-content:space-between"><div><div class="logo" style="margin:0">WeSet</div><div class="muted">Your Office, Ready.</div></div><div style="text-align:right"><b>Invoice '+no+'</b><div class="muted">'+fmt(now())+'</div></div></div><div style="margin:12px 0"><b>'+esc(c3.company||c3.name)+'</b><div class="muted">'+esc(c3.address)+'</div><div class="muted">'+esc(j.title)+'</div></div><table><tr><th>Item</th><th>Qty</th><th>Amount</th></tr>';
+  cl.forEach(function(l){h+='<tr><td>'+esc(l.name)+'</td><td>'+l.qty+'</td><td>'+gbp(lt(l))+'</td></tr>'});
+  h+='</table><div style="margin-top:10px"><div class="sum"><span>Subtotal</span><span>'+gbp(sub)+'</span></div><div class="sum"><span>VAT 20%</span><span>'+gbp(vat)+'</span></div><div class="sum"><b>Total</b><b>'+gbp(sub+vat)+'</b></div></div></div><div class="card" style="margin-top:12px"><b>Not on this invoice ('+ex.length+')</b>'+(ex.length?'<ul style="margin:6px 0 0;padding-left:18px">'+ex.map(function(l){return '<li>'+esc(l.name)+" \u00b7 "+(l.status==="declined"?"declined":"not confirmed")+'</li>'}).join("")+'</ul>':'<div class="muted">Everything was confirmed.</div>')+'</div><div class="row" style="margin-top:14px"><button class="btn2" data-act="close">Close</button><button class="btn" data-act="invSave" data-job="'+j.id+'" data-no="'+no+'">Mark invoice as created (demo)</button></div>';
+  openM(h,true);
+ }
+ else if(a==="invSave"){j.invoiced=d.no;addEv(j,"note","Invoice "+d.no+" created from confirmed items (demo).");closeM();save();render();toast("Invoice created (demo only)")}
+});
+document.addEventListener("change",function(e){
+ var t=e.target;
+ if(t.id==="vFilter"){S.ui.filter=t.value;save();render()}
+ if(t.id==="me"){S.me=t.value;save();render()}
+ if(t.id==="lmItem"){$("#lmMode").value=defMode(line(job(M.jid),t.value));setPrice();drawLog()}
+ if(t.id==="lmMode")drawLog();
+ if(t.id==="catJob"){S.ui.catJob=t.value;save();render()}
+ if(t.id==="spState")drawSup();
+ if(t.dataset&&t.dataset.ptick){var pp=t.dataset.ptick.split(":"),pl=line(job(pp[0]),pp[1]);pl.proc.todos[+pp[2]].done=t.checked;save();render()}
+ if(t.dataset&&t.dataset.cap){var cp=t.dataset.cap.split(":"),cv=visit(cp[0]);readRep(cv).cap[+cp[1]].done=t.checked;save();render()}
+ if(t.dataset&&t.dataset.tick){var p=t.dataset.tick.split(":"),v=visit(p[0]);v.todo[+p[1]].done=t.checked;save();render()}
+});
+$("#reset").onclick=function(){if(confirm("Reset the demo to its starting data?")){localStorage.removeItem(KEY);load();render();toast("Demo reset")}};
+load();render();
+window.__demo={S:function(){return S}};
+})();
+</script></body></html>
